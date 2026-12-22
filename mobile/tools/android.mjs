@@ -1,0 +1,25 @@
+// Packs dist/ into an installable Android app: ELVARIS-studio-<version>.apk
+// Needs Java 17+ and either the Android SDK (ANDROID_HOME) or, on Ubuntu and Debian: apt install aapt apksigner zipalign dalvik-exchange android-framework-res
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), AND = path.join(HERE, 'android'), B = path.resolve(process.env.ELVARIS_BUILD || path.join(HERE, 'build')), DIST = path.resolve(process.env.ELVARIS_DIST || path.join(HERE, 'dist')), b = (...p) => path.join(B, ...p), { version } = JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8')), code = version.split('.').reduce((n, x) => n * 100 + Number(x), 0);
+const { _JAVA_OPTIONS, JAVA_TOOL_OPTIONS, ...ENV } = process.env, run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'inherit'], env: ENV, maxBuffer: 1e8, shell: process.platform === 'win32' }).toString(), newest = (d) => (fs.existsSync(d) ? path.join(d, fs.readdirSync(d).sort((x, y) => x.localeCompare(y, 'en', { numeric: true })).at(-1)) : ''), sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || '', kit = sdk && newest(path.join(sdk, 'build-tools')), has = (c) => !spawnSync(c, ['version'], { stdio: 'ignore' }).error, tool = (n) => (kit ? path.join(kit, n + (process.platform === 'win32' && fs.existsSync(path.join(kit, `${n}.bat`)) ? '.bat' : '')) : n);
+if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('Run "npm run build" first.'); if (!kit) for (const t of ['aapt', 'zipalign', 'apksigner', 'dalvik-exchange']) if (!has(t)) throw new Error(`"${t}" is missing. Set ANDROID_HOME, or: apt install aapt apksigner zipalign dalvik-exchange android-framework-res`);
+fs.mkdirSync(B, { recursive: true }); for (const d of ['classes', 'assets', 'dex']) { fs.rmSync(b(d), { recursive: true, force: true }); fs.mkdirSync(b(d)); }
+
+// the description of Android itself, against which the shell is compiled
+let api = kit ? path.join(newest(path.join(sdk, 'platforms')), 'android.jar') : b('android-all.jar');
+if (!fs.existsSync(api)) { const v = '15-robolectric-14663667-2', url = `https://repo1.maven.org/maven2/org/robolectric/android-all/${v}/android-all-${v}.jar`; console.log('Downloading the Android classes (190 MB, once)'); run('curl', ['-sfL', '--retry', '5', '--retry-delay', '10', '-o', `${api}.part`, url]); const want = run('curl', ['-sfL', '--retry', '5', '--retry-delay', '10', `${url}.sha1`]).trim().slice(0, 40), got = crypto.createHash('sha1').update(fs.readFileSync(`${api}.part`)).digest('hex'); if (want !== got) throw new Error('The download is damaged. Try again.'); fs.renameSync(`${api}.part`, api); }
+const java = []; (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) f.isDirectory() ? walk(path.join(d, f.name)) : java.push(path.join(d, f.name)); })(path.join(AND, 'java'));
+run('javac', ['--release', '8', '-Xlint:-options', '-encoding', 'utf8', '-nowarn', '-cp', api, '-d', b('classes'), ...java]);
+const classes = fs.readdirSync(b('classes/com/elvaris/studio')).map((f) => b('classes/com/elvaris/studio', f)); if (kit) run(tool('d8'), ['--release', '--min-api', '29', '--lib', api, '--output', b('dex'), ...classes]); else run('dalvik-exchange', ['--dex', '--min-sdk-version=26', `--output=${b('dex/classes.dex')}`, b('classes')]);
+fs.cpSync(DIST, b('assets/www'), { recursive: true, filter: (f) => path.basename(f) !== 'sw.js' });   // the package itself is the offline copy
+run(tool('aapt'), ['package', '-f', '-M', path.join(AND, 'AndroidManifest.xml'), '-S', path.join(AND, 'res'), '-A', b('assets'), '-I', kit ? api : '/usr/share/android-framework-res/framework-res.apk', '--version-code', String(code), '--version-name', version, '-F', b('raw.apk'), b('dex')]);
+run(tool('zipalign'), ['-f', '-p', '4', b('raw.apk'), b('aligned.apk')]);
+
+// Android accepts an update only when it is signed with the same key, so this file has to be kept safe (it is not in git)
+const key = process.env.ELVARIS_KEY || path.join(HERE, 'elvaris.keystore'), pass = process.env.ELVARIS_KEY_PASS || 'elvaris-studio'; if (!fs.existsSync(key)) { run('keytool', ['-genkeypair', '-keystore', key, '-storetype', 'PKCS12', '-storepass', pass, '-keypass', pass, '-alias', 'elvaris', '-keyalg', 'RSA', '-keysize', '3072', '-validity', '14000', '-dname', 'CN=ELVARIS studio']); console.log(`New signing key: ${key}. Keep a copy, updates need it.`); }
+const out = path.join(HERE, `ELVARIS-studio-${version}.apk`); run(tool('apksigner'), ['sign', '--ks', key, '--ks-pass', `pass:${pass}`, '--key-pass', `pass:${pass}`, '--ks-key-alias', 'elvaris', '--v4-signing-enabled', 'false', '--out', out, b('aligned.apk')]); run(tool('apksigner'), ['verify', out]); console.log(`${path.relative(process.cwd(), out)}: ${(fs.statSync(out).size / 1e6).toFixed(1)} MB, version ${version} (${code})`);

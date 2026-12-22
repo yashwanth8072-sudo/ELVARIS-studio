@@ -1,0 +1,30 @@
+{
+  "name": "elvaris-studio-mobile",
+  "version": "1.0.0",
+  "description": "ELVARIS studio for the phone: writes, voices, draws and saves videos on the phone itself.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/build.mjs && node tools/serve.mjs",
+    "android": "node tools/build.mjs && node tools/android.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "buffer": "^6.0.3",
+    "espeak-ng": "^1.0.2",
+    "events": "^3.3.0",
+    "fflate": "^0.8.4",
+    "mediabunny": "^1.66.8",
+    "onnxruntime-web": "^1.31.1",
+    "path-browserify": "^1.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

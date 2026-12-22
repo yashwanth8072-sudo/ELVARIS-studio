@@ -1,0 +1,6 @@
+// Keeps a copy of the app on the phone, so it opens without internet, and marks its pages so that the voice may use several threads.
+const NAME = 'elvaris-__MARK__', FILES = __FILES__, home = new URL('./', self.location).href;
+self.addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then(async (c) => { for (let i = 0; i < FILES.length; i += 8) await c.addAll(FILES.slice(i, i + 8).map((f) => new Request(home + f, { cache: 'reload' }))); }).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('elvaris-') && n !== NAME).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
+const mark = (r) => { if (!r || !r.body || r.type === 'opaque') return r; const h = new Headers(r.headers); h.set('cross-origin-opener-policy', 'same-origin'); h.set('cross-origin-embedder-policy', 'require-corp'); h.set('cross-origin-resource-policy', 'same-origin'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }); };
+self.addEventListener('fetch', (e) => { const q = e.request, u = q.url.split(/[?#]/)[0]; if (q.method !== 'GET' || !u.startsWith(home)) return; const at = u === home ? home + 'index.html' : u; e.respondWith(caches.open(NAME).then((c) => c.match(at)).then((r) => r || fetch(q)).then(mark)); });
