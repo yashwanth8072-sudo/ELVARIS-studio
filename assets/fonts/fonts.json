@@ -1,0 +1,176 @@
+[
+ {
+  "family": "EL Montserrat",
+  "file": "ELMontserrat.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Anton",
+  "file": "ELAnton.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Bangers",
+  "file": "ELBangers.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Luckiest",
+  "file": "ELLuckiest.ttf",
+  "deva": false,
+  "licence": "Apache-2.0"
+ },
+ {
+  "family": "EL Bebas",
+  "file": "ELBebas.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Elite",
+  "file": "ELElite.ttf",
+  "deva": false,
+  "licence": "Apache-2.0"
+ },
+ {
+  "family": "EL Courier",
+  "file": "ELCourier.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Poppins",
+  "file": "ELPoppins.ttf",
+  "deva": true,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Poppins Semi",
+  "file": "ELPoppinsSemi.ttf",
+  "deva": true,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Archivo Black",
+  "file": "ELArchivoBlack.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Archivo Wide",
+  "file": "ELArchivoWide.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Archivo",
+  "file": "ELArchivo.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Archivo Narrow",
+  "file": "ELArchivoNarrow.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Archivo Text",
+  "file": "ELArchivoText.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Playfair",
+  "file": "ELPlayfair.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Playfair Italic",
+  "file": "ELPlayfairItalic.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Oxanium",
+  "file": "ELOxanium.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Oxanium Medium",
+  "file": "ELOxaniumMedium.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Fredoka",
+  "file": "ELFredoka.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Sketch",
+  "file": "ELSketch.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Caveat",
+  "file": "ELCaveat.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Marker",
+  "file": "ELMarker.ttf",
+  "deva": false,
+  "licence": "Apache-2.0"
+ },
+ {
+  "family": "EL Mono",
+  "file": "ELMono.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Mono Medium",
+  "file": "ELMonoMedium.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Instrument",
+  "file": "ELInstrument.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Instrument Italic",
+  "file": "ELInstrumentItalic.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Lora",
+  "file": "ELLora.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Slab",
+  "file": "ELSlab.ttf",
+  "deva": false,
+  "licence": "Apache-2.0"
+ },
+ {
+  "family": "EL Alfa Slab",
+  "file": "ELAlfaSlab.ttf",
+  "deva": false,
+  "licence": "OFL"
+ }
+]

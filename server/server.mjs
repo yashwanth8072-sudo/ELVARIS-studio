@@ -1,0 +1,123 @@
+// The studio's own small web server. It answers only this computer, and only requests that come from the studio itself.
+import { startsWithComputer, startWithComputer } from './autostart.mjs';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import zlib from 'node:zlib';
+import { spawn } from 'node:child_process';
+import { APP, DIRS } from './paths.mjs';
+import * as Store from './store.mjs';
+import * as Opt from './options.mjs';
+import * as Skills from './skills.mjs';
+import { Studio, buildTask } from './studio.mjs';
+import { Planner } from './plan.mjs';
+import { demoFilm } from './demo.mjs';
+import { PROVIDERS, API_MODELS, checkWriter } from './writer/providers.mjs';
+import { makeSkill } from './writer/index.mjs';
+import { speak, setupVoice, stopVoice } from './voice/client.mjs';
+import { modelReady, MODELS } from './voice/kokoro.mjs';
+import { voiceById, parseVoice } from './voice/voices.mjs';
+import { listMedia, listMusic, addFile, inside, safeName } from './media.mjs';
+import { objectSVG, objectIndex } from '../engine/pack-node.mjs';
+import { MOODS } from './audio/music.mjs';
+
+export const VERSION = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8')).version;
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', ico: 'image/x-icon', ttf: 'font/ttf', woff2: 'font/woff2', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', flac: 'audio/flac', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', webmanifest: 'application/manifest+json', txt: 'text/plain; charset=utf-8' };
+const typeOf = (f) => TYPE[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream', fail = (status, message) => Object.assign(new Error(message), { status });
+/** open a folder, a file or an address with the computer's own program */
+export function openOutside(target) { const [cmd, args] = process.platform === 'win32' ? ['explorer.exe', [target]] : process.platform === 'darwin' ? ['open', [target]] : ['xdg-open', [target]]; return new Promise((ok) => { const p = spawn(cmd, args, { detached: true, stdio: 'ignore' }); p.on('error', () => ok(false)); p.on('spawn', () => { p.unref(); ok(true); }); }); }
+
+/** idle: minutes without a window, work or a daily plan after which a studio that runs in the background ends itself (0 = never) */
+export async function startServer({ port = 4747, quiet = false, idle = 0 } = {}) {
+  const studio = new Studio(), plan = new Planner(studio), live = new Set(); let setup = null, closing = false;
+  const send = (type, data) => { const t = `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`; for (const r of live) r.write(t); };
+  studio.on('job', (j) => send('job', j)); studio.on('gone', (j) => send('gone', j)); studio.on('ask', (j) => send('ask', j)); studio.on('done', (j) => send('done', j)); studio.on('failed', (j) => send('failed', j)); studio.on('topics', (x) => send('topics', x)); studio.on('plan', () => send('plan', plan.status()));
+  let seen = Date.now(); const beat = setInterval(() => { for (const r of live) r.write(': still here\n\n'); send('plan', plan.status()); if (live.size || studio.running.size || [...studio.jobs.values()].some((j) => j.wait) || plan.status().some((p) => p.on)) seen = Date.now(); else if (idle && Date.now() - seen > idle * 60000) close().then(() => process.exit(0)); }, 20000);
+
+  const voiceState = () => { const kind = Store.getSettings().voiceModel; return { ready: modelReady(kind), kind, bytes: MODELS[kind].bytes, busy: !!setup && !setup.error, progress: setup?.u || 0, error: setup?.error || '' }; };
+  const fetchVoice = () => { if (setup && !setup.error) return; const kind = Store.getSettings().voiceModel, me = (setup = { u: 0 }); send('voice', voiceState()); setupVoice(kind, { onProgress: (p) => { me.u = Math.min(1, p > 1 ? p / MODELS[kind].bytes : Number(p) || 0); send('voice', voiceState()); } }).then(() => { setup = null; send('voice', voiceState()); }, (e) => { me.error = e.message; send('voice', voiceState()); }); };
+  const channelOut = (c) => ({ ...c, logoAt: c.logo ? `/api/channels/${c.id}/logo?v=${encodeURIComponent(c.logo)}` : '' }), skillOut = ({ file, body, ...s }) => s;
+  const state = () => ({ version: VERSION, login: startsWithComputer(), platform: process.platform, settings: Store.getSettings(), keys: Store.hasSecrets(), providers: PROVIDERS, apiModels: API_MODELS, channels: Store.getChannels().map(channelOut), skills: Skills.listSkills().map(skillOut), jobs: studio.list(), plan: plan.status(), topics: Store.getBank().filter((t) => t.state === 'new'), voice: voiceState(), media: listMedia(), music: listMusic(), choices: Opt.choices(), output: Store.outputDir(), home: DIRS.home, free: +Store.freeGB(DIRS.home).toFixed(1), cores: os.availableParallelism?.() || os.cpus().length });
+
+  // ── answering ──
+  const json = (res, value, status = 200) => { const b = Buffer.from(JSON.stringify(value)); res.writeHead(status, { 'content-type': TYPE.json, 'cache-control': 'no-store' }); res.end(b); };
+  /** a file, with ranges so players can jump */
+  const file = (req, res, f, { cache = 'no-cache', name } = {}) => {
+    let st; try { st = fs.statSync(f); } catch { throw fail(404, 'This file is not there any more.'); } if (!st.isFile()) throw fail(404, 'Not found'); const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, head = { 'content-type': typeOf(f), 'cache-control': cache, etag: tag, 'accept-ranges': 'bytes', ...(name ? { 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(name)}` } : {}) }; if (req.headers['if-none-match'] === tag && !req.headers.range) { res.writeHead(304, head); return res.end(); }
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); let a = 0, b = st.size - 1; if (m && (m[1] || m[2])) { a = m[1] ? +m[1] : Math.max(0, st.size - +m[2]); b = m[1] && m[2] ? Math.min(+m[2], b) : b; if (a > b) { res.writeHead(416, { 'content-range': `bytes */${st.size}` }); return res.end(); } head['content-range'] = `bytes ${a}-${b}/${st.size}`; } head['content-length'] = b - a + 1; res.writeHead(m && head['content-range'] ? 206 : 200, head); if (req.method === 'HEAD' || !st.size) return res.end(); const s = fs.createReadStream(f, { start: a, end: b }); s.on('error', () => res.destroy()); res.on('close', () => s.destroy()); s.pipe(res);
+  };
+  const body = (req, max = 3e6) => new Promise((ok, no) => { const parts = []; let n = 0; req.on('data', (d) => { n += d.length; if (n > max) { no(fail(413, 'This file is too large.')); req.destroy(); } else parts.push(d); }); req.on('end', () => ok(Buffer.concat(parts))); req.on('error', no); }), input = async (req) => { const b = await body(req); if (!b.length) return {}; try { return JSON.parse(b.toString('utf8')); } catch { throw fail(400, 'This request could not be read.'); } };
+  const statics = (req, res, root, rel, cache) => { const f = path.resolve(root, '.' + path.posix.normalize('/' + rel)); if (!f.startsWith(root + path.sep) || !fs.existsSync(f)) throw fail(404, 'Not found'); return file(req, res, f, { cache }); };
+  const needChannel = (id) => { const c = Store.getChannel(id); if (!c) throw fail(404, 'This channel does not exist.'); return c; }, channelsChanged = () => { Store.saveChannels(); send('channels', Store.getChannels().map(channelOut)); send('plan', plan.status()); }, skillsChanged = () => send('skills', Skills.listSkills().map(skillOut));
+  const sample = async (key, ext, make) => { const f = path.join(DIRS.cache, 'samples', `${key}.${ext}`); if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = `${f}.${Date.now()}.${ext}`; await make(tmp); fs.renameSync(tmp, f); } return f; };
+  const wav = (raw, rate = 24000) => { const v = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)), b = Buffer.alloc(44 + v.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + v.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(v.length * 2, 40); for (let i = 0; i < v.length; i++) b.writeInt16LE(Math.max(-1, Math.min(1, v[i] * 1.4)) * 32767, 44 + i * 2); return b; };
+  const HELLO = { en: 'In 1925, a man sold the Eiffel Tower. Then he sold it again.', hi: 'क्या आप जानते हैं कि शहद कभी खराब नहीं होता? चलिए, इसकी वजह समझते हैं।', es: 'En 1925, un hombre vendió la Torre Eiffel. Y después la vendió otra vez.', fr: 'En 1925, un homme a vendu la tour Eiffel. Puis il l’a vendue une deuxième fois.', it: 'Nel 1925 un uomo vendette la Torre Eiffel. Poi la vendette di nuovo.', pt: 'Em 1925, um homem vendeu a Torre Eiffel. Depois, vendeu de novo.' };
+
+  // ── what the app can ask for ──
+  const GET = {
+    '/api/state': (q, s) => json(s, state()), '/api/hello': (q, s) => json(s, { app: 'ELVARIS studio', version: VERSION, pid: process.pid }), '/api/plan': (q, s) => json(s, plan.status()), '/api/jobs': (q, s) => json(s, studio.list()),
+    '/api/events': (q, s) => { s.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' }); s.write('retry: 1500\n\n'); live.add(s); q.on('close', () => live.delete(s)); },
+    '/assets/objects/index.json': (q, s) => json(s, objectIndex()),
+  };
+  const routes = [
+    ['GET', /^\/api\/jobs\/([\w-]+)$/, (q, s, m) => json(s, studio.view(m[1]))],
+    ['GET', /^\/api\/jobs\/([\w-]+)\/film$/, (q, s, m) => { const j = studio.job(m[1]), f = studio.film(j); if (!f) throw fail(404, 'There is no script yet.'); const base = Store.jobDir(j.id), url = (p) => `/api/jobs/${j.id}/media/${path.relative(path.join(base, 'media'), p).split(path.sep).map(encodeURIComponent).join('/')}`, media = f.media ? Object.fromEntries(Object.entries(f.media).map(([i, x]) => [i, x.file ? { file: url(x.file) } : { ...x, dir: url(x.dir) }])) : null; json(s, { ...f, media, logo: f.logo ? channelOut(studio.channel(j)).logoAt : '', audio: f.real && fs.existsSync(path.join(base, 'audio.wav')) ? `/api/jobs/${j.id}/audio?v=${j.mixKey}` : '' }); }],
+    ['GET', /^\/api\/jobs\/([\w-]+)\/audio$/, (q, s, m) => file(q, s, path.join(Store.jobDir(studio.job(m[1]).id), 'audio.wav'))],
+    ['GET', /^\/api\/jobs\/([\w-]+)\/thumb$/, (q, s, m) => file(q, s, path.join(Store.jobDir(studio.job(m[1]).id), 'thumb.jpg'))],
+    ['GET', /^\/api\/jobs\/([\w-]+)\/media\/(.+)$/, (q, s, m) => { const f = inside(path.join(Store.jobDir(studio.job(m[1]).id), 'media'), decodeURIComponent(m[2])); if (!f) throw fail(404, 'Not found'); return file(q, s, f, { cache: 'max-age=3600' }); }],
+    ['GET', /^\/api\/jobs\/([\w-]+)\/video$/, (q, s, m) => { const j = studio.job(m[1]); if (!j.result) throw fail(404, 'This video is not finished yet.'); return file(q, s, j.result.file); }],
+    ['POST', /^\/api\/jobs$/, async (q, s) => json(s, studio.create(await input(q)))],
+    ['POST', /^\/api\/jobs\/([\w-]+)\/(\w+)$/, async (q, s, m) => { const b = await input(q), id = m[1], A = { approve: () => studio.approve(id, b), rewrite: () => studio.rewrite(id, b), script: () => studio.setScript(id, b), options: () => studio.setOptions(id, b), undo: () => studio.undo(id), line: () => studio.rewriteLine(id, Number(b.index) || 0, b.request), repackage: () => studio.repackage(id), cancel: () => studio.cancel(id), retry: () => studio.retry(id), again: () => studio.again(id), remove: () => studio.remove(id), mode: () => studio.setMode(id, b.mode), open: async () => { const r = studio.job(id).result; if (!r || !fs.existsSync(r.folder)) throw fail(404, 'The folder is not there any more. It may have been moved or deleted.'); return { ok: await openOutside(b.what === 'video' ? r.file : r.folder) }; } }[m[2]]; if (!A) throw fail(404, 'Not found'); json(s, await A()); }],
+
+    ['POST', /^\/api\/preview$/, async (q, s) => { const b = await input(q), c = Store.getChannel(b.channelId) || { name: 'Your channel', watermark: {}, options: {} }, f = demoFilm({ options: b.options, style: b.style, channel: c, watermark: b.watermark }); json(s, { ...f, logo: c.logo ? channelOut(c).logoAt : '' }); }],
+    ['POST', /^\/api\/channels$/, async (q, s) => { const b = await input(q), c = Opt.cleanChannel(b, { id: Store.uid('c'), createdAt: Date.now() }); Store.getChannels().push(c); channelsChanged(); json(s, channelOut(c)); }],
+    ['POST', /^\/api\/channels\/([\w-]+)$/, async (q, s, m) => { const old = needChannel(m[1]), b = await input(q), c = Opt.cleanChannel(b, old), was = old.plan?.on; Object.assign(old, c); channelsChanged(); if (old.plan.on && (!was || b.plan)) plan.wake(); json(s, channelOut(old)); }],
+    ['POST', /^\/api\/channels\/([\w-]+)\/remove$/, async (q, s, m) => { needChannel(m[1]); const L = Store.getChannels(); L.splice(L.findIndex((c) => c.id === m[1]), 1); channelsChanged(); json(s, { ok: true }); }],
+    ['GET', /^\/api\/channels\/([\w-]+)\/logo$/, (q, s, m) => { const c = needChannel(m[1]), f = c.logo && inside(DIRS.logos, c.logo); if (!f) throw fail(404, 'No logo'); return file(q, s, f); }],
+    ['POST', /^\/api\/channels\/([\w-]+)\/logo$/, async (q, s, m) => { const c = needChannel(m[1]), b = await body(q, 12e6), kind = b.length > 12 && (b.readUInt32BE(0) === 0x89504e47 ? 'png' : b.readUInt16BE(0) === 0xffd8 ? 'jpg' : b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' ? 'webp' : ''); if (!b.length) c.logo = ''; else { if (!kind) throw fail(400, 'Use a PNG, JPG or WebP picture.'); const n = `${c.id}-${Store.hash(b.toString('latin1')).slice(0, 8)}.${kind}`; fs.mkdirSync(DIRS.logos, { recursive: true }); fs.writeFileSync(path.join(DIRS.logos, n), b); c.logo = n; } channelsChanged(); json(s, channelOut(c)); }],
+    ['GET', /^\/api\/topics\/([\w-]+)$/, (q, s, m) => json(s, plan.topics(m[1]))],
+    ['POST', /^\/api\/topics$/, async (q, s) => { const b = await input(q); needChannel(b.channelId); json(s, plan.add(b.channelId, Array.isArray(b.topics) ? b.topics : [b])); plan.wake(); }],
+    ['POST', /^\/api\/topics\/find$/, async (q, s) => { const b = await input(q); needChannel(b.channelId); json(s, await plan.find(b.channelId, { format: b.format === 'long' ? 'long' : 'short', count: Math.min(20, Number(b.count) || 8), style: b.style || '', theme: String(b.theme || '').slice(0, 300), keep: b.keep !== false })); }],
+    ['POST', /^\/api\/topics\/([\w-]+)\/(drop|first|last)$/, async (q, s, m) => { if (m[2] === 'drop') plan.drop(m[1]); else plan.move(m[1], m[2] === 'first'); json(s, { ok: true }); }],
+    ['POST', /^\/api\/plan\/wake$/, async (q, s) => { plan.wake(); json(s, plan.status()); }],
+
+    ['GET', /^\/api\/skills\/([\w-]+)$/, (q, s, m) => { const k = Skills.getSkill(m[1]); if (!k) throw fail(404, 'This style does not exist.'); const { file: f, ...rest } = k; json(s, { ...rest, text: fs.readFileSync(f, 'utf8') }); }],
+    ['POST', /^\/api\/skills$/, async (q, s) => { const b = await input(q); if (!String(b.body || '').trim() || !String(b.title || '').trim()) throw fail(400, 'A style needs a name and instructions.'); const own = b.id && Skills.getSkill(b.id)?.own, k = Skills.saveSkill(b, own ? b.id : undefined); skillsChanged(); json(s, skillOut(k)); }],
+    ['POST', /^\/api\/skills\/import$/, async (q, s) => { const name = decodeURIComponent(q.headers['x-file-name'] || 'skill.md'), list = Skills.importSkill(name, await body(q, 2e7)); skillsChanged(); json(s, list.map(skillOut)); }],
+    ['POST', /^\/api\/skills\/make$/, async (q, s) => { const b = await input(q); if (!String(b.description || '').trim() && !String(b.sample || '').trim()) throw fail(400, 'Describe the style, or paste a sample script.'); json(s, await makeSkill({ description: String(b.description || '').slice(0, 4000), sample: String(b.sample || '') }, { settings: Store.getSettings(), secrets: Store.getSecrets() })); }],
+    ['POST', /^\/api\/skills\/([\w-]+)\/remove$/, async (q, s, m) => { const ok = Skills.removeSkill(m[1]); skillsChanged(); json(s, { ok }); }],
+    ['GET', /^\/api\/skills\/([\w-]+)\/download$/, (q, s, m) => { const k = Skills.getSkill(m[1]); if (!k) throw fail(404, 'This style does not exist.'); return file(q, s, k.file, { name: `${k.id}.md` }); }],
+
+    ['POST', /^\/api\/settings$/, async (q, s) => { const b = await input(q), kind = Store.getSettings().voiceModel; if (typeof b.output === 'string' && b.output.trim()) { const d = b.output.trim(); if (!path.isAbsolute(d)) throw fail(400, 'Write the full path of the folder.'); try { fs.mkdirSync(d, { recursive: true }); fs.accessSync(d, fs.constants.W_OK); } catch { throw fail(400, 'This folder cannot be used. Choose another one.'); } } Store.saveSettings(b); if (b.voiceModel && b.voiceModel !== kind) { stopVoice(); if (!modelReady(b.voiceModel)) fetchVoice(); } if (b.provider || b.claudePath !== undefined) plan.wake(); send('settings', { settings: Store.getSettings(), keys: Store.hasSecrets(), output: Store.outputDir() }); json(s, { settings: Store.getSettings(), output: Store.outputDir() }); }],
+    ['POST', /^\/api\/keys$/, async (q, s) => { const b = await input(q); Store.saveSecret(b.name, b.value); send('settings', { settings: Store.getSettings(), keys: Store.hasSecrets(), output: Store.outputDir() }); json(s, Store.hasSecrets()); }],
+    ['POST', /^\/api\/writer\/check$/, async (q, s) => { const b = await input(q), r = await checkWriter(Store.getSettings(), Store.getSecrets(), { live: !!b.live }); if (r.ok) { plan.wake(); for (const j of studio.jobs.values()) if (j.wait && ['signin', 'missing', 'limit', 'offline'].includes(j.wait.code)) studio.retry(j.id); } json(s, r); }],
+    ['POST', /^\/api\/login$/, async (q, s) => { const b = await input(q); try { json(s, { login: startWithComputer(!!b.on) }); } catch (e) { throw fail(400, e.message); } }],
+    ['POST', /^\/api\/voice\/setup$/, async (q, s) => { fetchVoice(); json(s, voiceState()); }],
+    ['POST', /^\/api\/voice\/sample$/, async (q, s) => { const b = await input(q), id = parseVoice(b.voice)[0].id, v = voiceById(id), sp = Math.min(1.35, Math.max(0.75, Number(b.speed) || 1)), lang = v.lang.slice(0, 2), say = String(b.text || HELLO[lang] || HELLO.en).slice(0, 240), kind = Store.getSettings().voiceModel; if (!modelReady(kind)) throw fail(409, 'The voices are not on this computer yet. Download them first.'); const key = `v-${Store.hash([b.voice, sp, say, kind])}`; const f = await sample(key, 'wav', async (tmp) => { const raw = `${tmp}.raw`; await speak({ parts: [{ text: say }], voice: b.voice || id, speed: sp, model: kind, lead: 0.05, tail: 0.25 }, raw); fs.writeFileSync(tmp, wav(fs.readFileSync(raw))); fs.rmSync(raw, { force: true }); }); json(s, { url: `/api/samples/${path.basename(f)}` }); }],
+    ['POST', /^\/api\/music\/sample$/, async (q, s) => { const b = await input(q); if (!MOODS[b.mood]) throw fail(400, 'Unknown music.'); const f = await sample(`m-${b.mood}`, 'wav', (tmp) => buildTask({ music: { mood: b.mood, seconds: 14, out: tmp } })); json(s, { url: `/api/samples/${path.basename(f)}` }); }],
+    ['GET', /^\/api\/samples\/([\w.-]+)$/, (q, s, m) => { const f = inside(path.join(DIRS.cache, 'samples'), m[1]); if (!f) throw fail(404, 'Not found'); return file(q, s, f, { cache: 'max-age=86400' }); }],
+    ['GET', /^\/api\/(media|music)$/, (q, s, m) => json(s, m[1] === 'music' ? listMusic() : listMedia())],
+    ['GET', /^\/api\/(media|music)\/(.+)$/, (q, s, m) => { const f = inside(m[1] === 'music' ? DIRS.music : DIRS.media, decodeURIComponent(m[2])); if (!f) throw fail(404, 'Not found'); return file(q, s, f); }],
+    ['POST', /^\/api\/(media|music)$/, async (q, s, m) => { const kind = m[1], name = decodeURIComponent(q.headers['x-file-name'] || ''), dir = kind === 'music' ? DIRS.music : DIRS.media; if (!name) throw fail(400, 'The file has no name.'); if (Number(q.headers['content-length']) > 60e6) { const n = addFile(kind, name, Buffer.alloc(0)), f = path.join(dir, n); await new Promise((ok, no) => { const w = fs.createWriteStream(f); q.pipe(w); w.on('finish', ok); w.on('error', no); q.on('aborted', () => { w.destroy(); fs.rmSync(f, { force: true }); no(fail(400, 'The upload was interrupted.')); }); }); } else addFile(kind, name, await body(q, 61e6)); const list = kind === 'music' ? listMusic() : listMedia(); send(kind, list); json(s, list); }],
+    ['POST', /^\/api\/open$/, async (q, s) => { const b = await input(q), where = { output: Store.outputDir(), skills: DIRS.skills, media: DIRS.media, music: DIRS.music, home: DIRS.home }[b.what]; if (!where) throw fail(400, 'Unknown folder.'); fs.mkdirSync(where, { recursive: true }); json(s, { ok: await openOutside(where) }); }],
+    ['POST', /^\/api\/quit$/, async (q, s) => { json(s, { ok: true }); setTimeout(() => close().then(() => process.exit(0)), 150); }],
+
+    ['GET', /^\/assets\/object\/([\w-]+)\.svg$/, (q, s, m) => { const svg = objectSVG(m[1]); if (!svg) throw fail(404, 'Not found'); s.writeHead(200, { 'content-type': TYPE.svg, 'cache-control': 'max-age=86400' }); s.end(svg); }],
+    ['GET', /^\/assets\/((?:fonts|map|objects\/extra)\/.+)$/, (q, s, m) => statics(q, s, path.join(APP, 'assets'), decodeURIComponent(m[1]), 'max-age=86400')],
+    ['GET', /^\/engine\/(.+\.js)$/, (q, s, m) => statics(q, s, path.join(APP, 'engine'), m[1], 'no-cache')],
+    ['GET', /^\/(?:ui\/)?([\w./-]*)$/, (q, s, m) => statics(q, s, path.join(APP, 'ui'), m[1] || 'index.html', 'no-cache')],
+  ];
+  const server = http.createServer(async (req, res) => {
+    res.setHeader('x-content-type-options', 'nosniff'); res.setHeader('referrer-policy', 'no-referrer'); res.setHeader('cross-origin-resource-policy', 'same-origin'); res.setHeader('content-security-policy', "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; script-src 'self'; connect-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    try {
+      const at = server.address()?.port, host = String(req.headers.host || ''), mine = [`127.0.0.1:${at}`, `localhost:${at}`]; if (!mine.includes(host)) throw fail(403, 'This address is not allowed.'); const origin = req.headers.origin; if (origin && !mine.some((h) => origin === `http://${h}`)) throw fail(403, 'This request came from another site.'); if (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) throw fail(403, 'This request came from another site.');
+      seen = Date.now(); const url = new URL(req.url, 'http://x'), p = url.pathname, method = req.method === 'HEAD' ? 'GET' : req.method; if (method !== 'GET' && req.headers['x-elvaris'] !== '1') throw fail(403, 'This request did not come from the studio.'); if (method === 'GET' && GET[p]) return void GET[p](req, res);
+      for (const [mt, r, fn] of routes) { const m = mt === method && r.exec(p); if (m) return void (await fn(req, res, m)); } throw fail(404, 'Not found');
+    } catch (e) { const status = e.status || (e.user || e.constructor !== TypeError && e.constructor !== ReferenceError && e.constructor !== RangeError && !e.syscall ? 400 : 500); if (status === 500) console.error(e); if (!res.headersSent) json(res, { error: e.message || 'Something went wrong.', code: typeof e.code === 'string' ? e.code : '' }, status); else res.destroy(); }
+  }); server.requestTimeout = 0;
+  let got; for (let p = port; ; p++) { try { await new Promise((ok, no) => { server.once('error', no); server.listen(p, '127.0.0.1', () => { server.off('error', no); ok(); }); }); got = server.address().port; break; } catch (e) { if (e.code !== 'EADDRINUSE' || p > port + 20 || port === 0) throw e; } }
+  async function close() { if (closing) return; closing = true; clearInterval(beat); plan.stop(); studio.stop(); stopVoice(); for (const r of live) r.end(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); fs.rmSync(path.join(DIRS.data, 'running.json'), { force: true }); }
+  Store.writeJSON(path.join(DIRS.data, 'running.json'), { port: got, pid: process.pid, version: VERSION, at: Date.now() }); studio.start(); plan.start(); if (!quiet) console.log(`ELVARIS studio is running at http://127.0.0.1:${got}`); return { port: got, url: `http://127.0.0.1:${got}/`, server, studio, plan, close, fetchVoice };
+}
+export { safeName };
