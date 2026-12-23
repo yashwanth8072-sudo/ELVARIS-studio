@@ -34,7 +34,10 @@ The studio opens on the dashboard: what needs your yes, what is being made, toda
 3. **Is this preview OK?** Watch it with the real voice and sound.
 4. The finished video is saved on your Desktop in `ELVARIS Videos / channel / date title`, with the thumbnail, a captions file (.srt) and a text file with the title, description, 25 hashtags, tags, facts and sources.
 
-**Autopilot** skips both questions.
+**How much it asks** is your choice, for each video and for each channel's daily plan:
+- **Step by step** stops five times: script, voice, characters and pictures, frames, finished video. You can change things at every stop, go back to an earlier one, and only a yes at the end saves the video on your Desktop.
+- **Ask me first** stops twice, at the script and the preview.
+- **Autopilot** asks nothing.
 
 ## What you can set
 - Length: Shorts 12 seconds to 3 minutes, long videos 90 seconds to 25 minutes

@@ -1,4 +1,5 @@
 // The window: the rail on the left, the current view, messages and questions on top.
+import { STOP } from './views/stops.js';
 import { app, h } from './lib/dom.js';
 import { S, channel, clock, draw, go, on, pickChannel, readRoute, setDraw, start } from './lib/store.js';
 import { Btn, Icon, Mark, Progress, statusLine, stopAll } from './lib/controls.js';
@@ -32,6 +33,6 @@ const Toasts = () => h('div', { class: 'toasts', key: 'toasts', role: 'status', 
 
 // messages outside the window, when the owner allowed them
 const notify = (title, body, id) => { if (!S.data.settings.notify || document.hasFocus() || !('Notification' in window) || Notification.permission !== 'granted') return; const n = new Notification(title, { body, tag: id, icon: '/icon.svg' }); n.onclick = () => { window.focus(); go(`video/${id}`); n.close(); }; };
-on('ask', (j) => notify(j.status === 'review-script' ? 'Is this script OK?' : 'Is this preview OK?', `${j.title} (${j.channelName})`, j.id)); on('done', (j) => notify('Video finished', j.title, j.id)); on('failed', (j) => notify('A video did not work', `${j.title}: ${j.error?.message || ''}`, j.id));
+on('ask', (j) => notify(STOP[j.status]?.q || 'A video needs your yes', `${j.title} (${j.channelName})`, j.id)); on('done', (j) => notify('Video finished', j.title, j.id)); on('failed', (j) => notify('A video did not work', `${j.title}: ${j.error?.message || ''}`, j.id));
 addEventListener('hashchange', () => { readRoute(); draw(); }); addEventListener('click', () => { if (S.menu) { S.menu = ''; draw(); } }); addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.dialog) S.dialog.answer(null); else if (S.menu) { S.menu = ''; draw(); } } }); addEventListener('resize', () => draw());
 readRoute(); setDraw(app(document.getElementById('app'), view)); start().then(draw, (e) => { document.getElementById('app').innerHTML = ''; const p = document.createElement('p'); p.className = 'boot'; p.textContent = e.message; document.getElementById('app').append(p); setTimeout(() => location.reload(), 4000); });
