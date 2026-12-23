@@ -32,6 +32,10 @@ test('the finished sound is as loud as YouTube plays it and stays under the peak
   const L = sine(220, 0.05, 6).map((v, i) => v * (i % 24000 < 600 ? 7 : 1)), R = Float32Array.from(L), r = D.master(L, R), v = D.loudness(L, R), top = 20 * Math.log10(D.truePeak(L, R)); assert.ok(Math.abs(v + 14) < 0.5, `${v} LUFS`); assert.ok(Math.abs(r.lufs - v) < 0.2, `reported ${r.lufs}, is ${v}`); assert.ok(top < -1.4, `peak ${top} dB`);
 });
 
+test('the menu has the same entries as on the computer', () => {
+  const entries = (f) => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/nav\('(\w+)', '(\w+)', '([^']+)'/g)].map((m) => m.slice(1).join(' ')); assert.ok(entries('ui/app.js').length > 4); assert.deepEqual(entries('mobile/src/app/main.js'), entries('ui/app.js'));
+});
+
 test('every passage that reads differently on a phone still exists exactly once', () => {
   for (const [f, list] of Object.entries(PATCHES)) { let t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const [from, to] of list) { assert.equal(t.split(from).length, 2, `${f}: ${from.slice(0, 80)}`); t = t.replace(from, () => to); } }
 });

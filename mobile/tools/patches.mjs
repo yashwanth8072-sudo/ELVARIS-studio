@@ -12,7 +12,7 @@ export const PATCHES = {
   'ui/lib/controls.js': [['? { url: path } :', '? { url: await window.elvarisLocal(path) } :'], ["el.parentNode.clientWidth || 360", 'Math.min(el.parentNode.clientWidth || 300, 360)']],
   'ui/views/make.js': [
     ["import { Kind, Options } from './options.js';", "import { Kind, Options } from './options.js';\nimport { AskClaude, noWriter, writerReady } from '../../mobile/src/app/ask-claude.js';"],
-    ["own: '', ownOn: false,", "own: '', ownOn: S.data.settings.provider === 'none',"], ["if (m.mode === 'auto' && !S.data.voice.ready)", "if (!m.ownOn && !writerReady()) return noWriter(); if (m.mode === 'auto' && !S.data.voice.ready)"], ['async function ideas() { const m = M();', 'async function ideas() { const m = M(); if (!writerReady()) return noWriter();'],
+    ["if (m.mode === 'auto' && !S.data.voice.ready)", "if (!m.ownOn && !writerReady()) return noWriter(m); if (m.mode === 'auto' && !S.data.voice.ready)"], ['async function ideas() { const m = M();', 'async function ideas() { const m = M(); if (!writerReady()) return noWriter();'],
     ["h(Text, { id: 'own', rows: 8, label: 'Your script',", "AskClaude({ m, changed }), h(Text, { id: 'own', rows: 6, label: 'Your script',"],
     ['No questions. The finished video lands on your Desktop.', 'No questions. The finished video waits under Videos.'], ['An example, silent, with the settings on the left. Your own video gets its own script and pictures.', 'An example with your settings, silent.'],
   ],

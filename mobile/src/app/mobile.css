@@ -1,231 +1,236 @@
 
-/* ── the phone ── one column, large targets, bars that stay within reach of the thumb */
-:root { --top: 54px; --tabs: 60px; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --pad: 18px }
+/* ── the phone ── the computer's layout with larger targets. The menu stays on the left. Upright, everything stands in one column; held sideways, the form and the picture stand side by side as on the computer */
+:root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --pad: 14px }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
-body { font-size: 15.5px; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none }
-input, textarea, .readable, .readonly, .facts { user-select: text; -webkit-user-select: text }
 html, body, #app { height: 100dvh }
-#app { display: flex; flex-direction: column; max-width: 680px; margin: 0 auto }
-.boot { margin: auto; display: grid; justify-items: center; gap: 20px; padding: 32px; text-align: center }
+body { font-size: 15px; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none }
+input, textarea, .readable, .readonly, .facts, .licences { user-select: text; -webkit-user-select: text }
 button, a, label, select, input { touch-action: manipulation }
-.hint, .field > label, .slider-top label, .label-line, .meta, .tile-n, .pick span:not(.spin) { font-size: 14px }
-/* fields keep 16px, or iPhones zoom in */
-.text, .select select, .say, .from input { font-size: 16px }
-.text { min-height: 48px; padding: 12px 14px }
-.select select { min-height: 48px }
-.btn { min-height: 48px; padding: 0 16px }
-.btn.small { min-height: 42px; font-size: 14.5px }
-.btn.only { width: 44px; min-height: 44px }
-.btn:active:not(:disabled), .tabs-b a:active, .go:active { opacity: .7 }
-.seg { width: 100%; justify-self: stretch }
-.seg button { flex: 1 0 auto; justify-content: center; min-height: 42px; padding: 0 14px; font-size: 14.5px }
-.seg.big button { min-height: 48px }
-input[type=range] { height: 36px }
-input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px }
-input[type=range]::-moz-range-thumb { width: 24px; height: 24px }
-.marks { gap: 2px; justify-content: space-between; margin: 0 }
-.marks button { min-height: 38px; padding: 0 9px; font-size: 14px }
-.switch { min-height: 44px; align-items: center }
-.track { width: 48px; height: 28px; border-radius: 14px }
-.track::after { width: 22px; height: 22px; border-radius: 50% }
-.switch input:checked + .track::after { translate: 20px 0 }
-.stepper button { width: 46px; height: 46px }
-.colours { gap: 12px }
-.colours button, .custom { width: 38px; height: 38px }
-.colours .auto { height: 38px; border-radius: 19px }
-.chips button { min-height: 42px; border-radius: 21px; font-size: 14.5px }
-.drop.small { min-height: 42px; font-size: 14.5px }
-.cols, .cols.three, .welcome .cols { grid-template-columns: minmax(0, 1fr) }
-
-/* bars */
-.top { flex: none; display: flex; align-items: center; gap: 12px; height: calc(var(--top) + var(--st)); padding: var(--st) var(--pad) 0; position: relative; z-index: 12 }
-.top-t { flex: 1; font: 400 18px/1 Wide, Deva; letter-spacing: -.01em }
-.top-back { width: 44px; height: 44px; margin-left: -12px; margin-right: -10px; display: grid; place-items: center }
-.top-who { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink2); font-weight: 600; font-size: 14.5px }
-.top-who span:first-child { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.top-who .mark { width: 32px; height: 32px }
-main.main { flex: 1; min-height: 0; display: block; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding: 120px 0 }
+#app { grid-template-rows: minmax(0, 1fr) auto; padding: var(--st) var(--sr) 0 var(--sl) }
+#app:has(.rail) { background: linear-gradient(to right, var(--deck) calc(var(--sl) + var(--rail)), var(--ground) 0) }
+.rail, .welcome, .boot { grid-row: 1/-1 }
+main.main { grid-column: 2; grid-row: 1; display: block; overflow-x: hidden; overscroll-behavior: contain; scroll-padding: 110px 0 }
 main.main > .view { min-height: 100% }
-.tabs-b { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); height: calc(var(--tabs) + var(--sb)); padding-bottom: var(--sb); background: var(--deck); box-shadow: 0 -1px 0 var(--line); z-index: 11 }
-.tabs-b a { display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 12px; color: var(--ink3); font-weight: 600 }
-.tabs-b .on { color: var(--ink) }
-.tabs-b .on .ico { color: var(--ch) }
-.tab-i { position: relative }
-.tab-i em { position: absolute; left: 14px; top: -5px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 9px; background: var(--you); color: #1d1400; font: 600 11.5px/1 UI }
-.now-b { flex: none; display: grid; gap: 8px; padding: 10px var(--pad); background: var(--raise); z-index: 10 }
-.now-b > span { display: flex; justify-content: space-between; gap: 14px; font-size: 14px }
-.now-b b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.now-b small { flex: none; font-size: 13.5px; color: var(--ink2); font-variant-numeric: tabular-nums }
-.typing .tabs-b, .typing .now-b { display: none }
+.boot { display: grid; justify-items: center; gap: 20px; padding: 32px; text-align: center }
 
-/* menus and questions rise from the bottom */
-.menu-list { position: fixed; inset: auto 0 0; z-index: 65; min-width: 0; max-width: 680px; max-height: 70dvh; margin: 0 auto; overflow-y: auto; padding: 10px 10px calc(12px + var(--sb)); border-radius: 20px 20px 0 0; background: var(--raise); box-shadow: 0 0 0 100vmax #0b0c0ab3; animation: rise .18s ease-out }
-.menu-list button { min-height: 54px; padding: 0 14px; gap: 14px; font-size: 16px }
-.menu-list button span:nth-child(2) { flex: 1 }
-@keyframes rise { from { translate: 0 40px; opacity: .3 } }
-/* a bar may not hide the sheet that belongs to a list line below it */
-main.main:has(.menu-list), .top:has(.menu-list) { z-index: 64; position: relative }
-.veil { padding: 0; align-items: end }
-.dialog { max-width: 680px; padding: 24px var(--pad) calc(20px + var(--sb)); border-radius: 20px 20px 0 0; animation: rise .18s ease-out }
-.dialog .line { display: grid; grid-template-columns: 1fr 1fr }
-.toasts, body:has(.decide) .toasts, body:has(.launch) .toasts, .v-video ~ .toasts { left: var(--pad); right: var(--pad); bottom: auto; top: calc(var(--st) + 10px); justify-items: center }
-.toast { width: 100%; max-width: 460px; padding: 13px 16px; font-size: 15px }
-.toast span { flex: 1 }
-.toast button { flex: none; min-height: 32px; text-decoration: underline; text-underline-offset: 4px }
-
-/* pages */
-.page, .job, .v-make .split { padding: 6px var(--pad) 28px }
-.page { gap: 22px }
-.page-h h1, .back { display: none }
-.v-styles .page-h h1, .v-channels .page-h h1 { display: block; font-size: 22px }
-.v-channels .page.wide .page-h h1, .v-styles .page:not(.narrow) .page-h h1 { display: none }
-.page-h .lead { margin-top: 0 }
-.page-h:not(:has(.lead, .line, .btn, h1:not(:only-child), .seg)) { display: none }
-.v-styles .page-h, .v-channels .page-h { display: flex }
-.lead { font-size: 15px }
-.split, .split.review, .split.review.long, .v-make:has(.monitor.long) .split, .v-video .done-split, .v-video .done-split:has(.final.long) { display: flex; flex-direction: column; align-items: stretch; gap: 26px }
-.side { position: static; order: -1 }
-.monitor.short .glass { height: 46dvh }
-.transport .time { font-size: 13px }
-.empty { padding: 34px 0; justify-items: stretch; text-align: center }
-
-/* create: topic, kind, style, picture, settings; the button stays in reach */
-.v-make { display: block }
-.v-make .split { min-height: 100%; padding-bottom: 0 }
-.compose { display: contents }
-.compose > .topic { order: 1 }
-.compose > .kind { order: 2 }
-.compose > .style-pick { order: 3 }
-.v-make .side { order: 4 }
-.compose > section:not([class]) { order: 5 }
-.compose > .launch { order: 6; margin-top: auto }
-.quiet-h { display: none }
-.text.huge { font-size: 25px; min-height: 52px }
-.topic .line { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scrollbar-width: none }
-.topic .ask-claude .line { margin: 0; padding: 0; flex-wrap: wrap }
-.kind { display: grid; gap: 18px }
-.style-grid { display: grid; grid-auto-flow: column; grid-template: repeat(2, auto) / none; grid-auto-columns: max-content; overflow-x: auto; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad); scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: var(--pad) }
-.style-grid button { min-height: 50px; padding: 6px 16px 6px 12px; font-size: 15px; scroll-snap-align: start }
-.ideas button:first-child { padding: 12px 0 }
-.launch { margin: 0 calc(-1 * var(--pad)); padding: 12px var(--pad); display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-items: stretch; gap: 10px; background: var(--ground); box-shadow: 0 -1px 0 var(--line) }
-.launch-how { display: grid }
-.launch p { display: none }
-.launch .btn { width: 100% }
-.launch .main { min-height: 54px; font-size: 17px; border-radius: 14px }
-.typing .launch { position: static }
-.ask-claude { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: var(--deck); color: var(--ink2) }
-.row h3 button { grid-template-columns: auto 1fr auto; min-height: 56px; font-size: 15.5px }
-.row-v { text-align: right; font-size: 14px }
-.tiles.looks { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-.tiles.looks.long, .tiles.caps, .tiles.marks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-.picks { grid-template-columns: minmax(0, 1fr) }
-.pick > button:first-child { min-height: 56px; padding-left: 16px }
-.hear { width: 46px; height: 46px }
-.spots { grid-template-columns: repeat(3, 1fr) }
-.spots button { height: 44px }
-
-/* videos */
-.video { grid-template-columns: 64px minmax(0, 1fr); gap: 12px 14px; padding: 12px }
-.video h3 { font-size: 16px }
-.video-a { grid-column: 1/-1 }
-.video-a .btn:not(.only) { flex: 1 }
-.video-a:not(:has(> .btn)) { grid-column: 2; margin-top: -8px }
-.shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px }
-.shelf .thumb { height: auto; aspect-ratio: 9/14 }
-.shelf .thumb.long { aspect-ratio: 16/9 }
-.shelf .video { padding: 0 }
-
-/* one video */
-.sheet, .side-b, .final { min-width: 0; width: 100%; max-width: none }
-.sheet, .side-b, .scene-form { grid-template-columns: minmax(0, 1fr) }
-.sheet > *, .side-b > * { min-width: 0 }
-.v-video { display: block }
-.job { min-height: 100%; padding-bottom: 0; gap: 16px }
-.job-h { align-items: flex-start; flex-wrap: nowrap }
-.job-h h1 { margin: 0 0 6px; font-size: 20px }
-.job-h > .line { flex: none }
-.steps { display: none }
-.split.review { gap: 16px }
-.split.review .side { margin: 0 calc(-1 * var(--pad)); padding: 8px var(--pad); background: var(--ground) }
-.split.review.long .side { position: sticky; top: 0; z-index: 6 }
-.split.review .monitor.short .glass { height: 40dvh }
-.sheet > .head .meta { width: 100% }
-.lines { margin: 0 -8px }
-.lines li { grid-template-columns: 44px minmax(0, 1fr) 44px; padding: 8px 4px 8px 8px; border-bottom-color: var(--line); border-radius: 0 }
-.lines .at { display: none }
-.pict { width: 44px; height: 44px; background: var(--deck) }
-.say { font-size: 16.5px; padding: 9px 8px }
+/* targets for fingers; fields keep 16px, or iPhones zoom in */
+.btn { min-height: 44px }
+.btn.small { min-height: 40px; font-size: 14px }
+.btn.only { width: 42px; min-height: 42px }
+.btn:active:not(:disabled), .nav a:active, .style-grid button:active, .choices button:active { opacity: .7 }
+.text, .select select, .say, .from input { font-size: 16px }
+.text, .select select { min-height: 46px }
+.hint, .field > label, .slider-top label, .label-line { font-size: 13.5px }
+.seg button { min-height: 38px; font-size: 14px }
+.seg.big button { min-height: 44px }
+input[type=range] { height: 34px }
+input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px }
+input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
+.ticks i { top: 15px }
+.marks button { min-height: 36px; padding: 0 8px }
+.switch { min-height: 44px; align-items: center }
+.stepper button { width: 42px; height: 44px }
+.colours { gap: 10px }
+.colours button, .custom { width: 36px; height: 36px }
+.colours .auto { height: 36px; border-radius: 18px }
+.chips button { min-height: 40px; border-radius: 20px }
+.drop.small { min-height: 42px }
+.hear { width: 42px; height: 42px }
+.pick > button:first-child { min-height: 52px }
+.spots { grid-template-columns: repeat(3, 56px) }
+.spots button { height: 42px }
+.days { gap: 4px }
+.days button { width: 36px; height: 42px }
+.from input { min-height: 42px }
+.menu-list button { min-height: 46px; font-size: 15px }
+.row h3 button { min-height: 52px }
 .lines .menu .btn { opacity: 1; color: var(--ink3) }
-.ask-line, .scene-form { grid-column: 1/-1 }
-.ask-line { flex-wrap: wrap }
-.ask-line .text { flex: 1 0 100% }
-.item { flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--line2) }
-.item > * { flex: 1 1 40% }
-.item > .pic { flex: 0 0 36px }
-.item > .btn { flex: 0 0 44px }
-.item > .select { flex: 1 1 30% }
-.change { grid-template-columns: minmax(0, 1fr) }
-.decide { flex-direction: column; align-items: stretch; gap: 12px; margin: auto calc(-1 * var(--pad)) 0; padding: 14px var(--pad) calc(14px + var(--sb)) }
-.decide > div:first-child { min-width: 0 }
-.decide .line { display: grid; grid-auto-flow: row }
-.decide .main { min-height: 52px; font-size: 16.5px; order: -1 }
-.decide .progress { max-width: none }
-.typing .decide { position: static }
-.notice { flex-wrap: wrap }
-.notice .btn { width: 100% }
-.working { padding: 9vh 0 }
-.final { display: grid; justify-items: center }
-.final.short video { height: 56dvh }
-.side-b { padding-bottom: calc(28px + var(--sb)) }
+.alts button { min-height: 40px }
+.back { min-height: 34px }
+.launch, .decide { padding-bottom: calc(14px + var(--sb)) }
+.typing .launch, .typing .decide { position: static }
+.monitor.short .glass { aspect-ratio: 9/16 }
+.sheet, .side-b, .final { min-width: 0; width: 100%; max-width: none }
+/* columns never grow with their content; what is longer scrolls or breaks */
+.sheet, .side-b, .scene-form, .page, .page > *, .stack, .pack, .bank, .bank-add, .field, .row-b, .strips, .group, .list, .choices, .way, .topic { min-width: 0 }
+.sheet, .side-b, .scene-form, .page, .stack, .pack, .bank, .bank-add, .row-b, .strips, .group, .list, .way { grid-template-columns: minmax(0, 1fr) }
+.sheet > *, .side-b > * { min-width: 0 }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
-.thumb-big.short { width: 190px }
-
-/* plan, channels, styles, settings */
-.strip { padding: 16px }
-.strip-b { display: grid }
-.per-day { display: grid; grid-template-columns: 1fr 1fr }
-.strip-c { padding-top: 4px }
-.strip-c .line { display: grid; gap: 14px }
-.from input { min-height: 44px; padding: 0 12px }
-.days { justify-content: space-between }
-.days button { flex: 1; height: 44px }
-.topics li { grid-template-columns: 26px minmax(0, 1fr) 44px; gap: 8px 12px }
-.topics em { display: none }
-.topics .btn.small { grid-column: 2; grid-row: 2; justify-self: start }
-.topics .menu { grid-column: 3; grid-row: 1 }
-.bank-add .line .btn { flex: 1 }
-.tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scrollbar-width: none }
-.tabs a { flex: none; min-height: 48px }
-.v-channels .side { order: 2 }
-.skill-grid { grid-template-columns: minmax(0, 1fr) }
-.skill p { font-size: 14px }
-.part { grid-template-columns: minmax(0, 1fr); padding: 22px 0 }
-.part:first-child { border-top: 0; padding-top: 4px }
-.page.narrow:has(.part) { gap: 0 }
-.choices button { padding: 14px; min-height: 60px }
-.choices small { font-size: 14px }
-.more { gap: 10px }
-.go { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 72px; padding: 12px 16px; border-radius: 14px; background: var(--deck) }
-.go span { display: grid; gap: 2px }
-.go b { font-size: 16.5px }
-.go small { font-size: 14px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.go small.warn { color: var(--you) }
-.go > .ico:last-child { color: var(--ink3) }
+.two .btn { padding: 0 8px }
+.ask-claude { display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: var(--deck); color: var(--ink2) }
 .files { display: grid }
 .files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line) }
 .files span { min-width: 0; overflow-wrap: anywhere }
 .files small { display: block; color: var(--ink3) }
-
-/* first steps */
-.welcome { flex: 1; min-height: 0; display: block; padding: calc(18px + var(--st)) var(--pad) 0 }
-.welcome-b { min-height: 100%; display: flex; flex-direction: column; gap: 34px }
-.welcome-b > .stack { flex: 1; grid-auto-rows: max-content }
-.welcome-top { display: flex; justify-content: space-between; align-items: center }
-.welcome h1 { font-size: 26px }
-.dots { display: flex; gap: 6px }
-.dots i { width: 18px; height: 4px; border-radius: 2px; background: var(--line2) }
-.dots .on { background: var(--ch) }
-.welcome-f { position: sticky; bottom: 0; display: flex; gap: 10px; margin: 8px calc(-1 * var(--pad)) 0; padding: 14px var(--pad) calc(18px + var(--sb)); background: var(--ground) }
-.welcome-f .main { flex: 1; min-height: 54px; font-size: 17px; border-radius: 14px }
-.typing .welcome-f { position: static }
 .licences { white-space: pre-wrap; font: inherit; font-size: 14px; color: var(--ink2); overflow-wrap: anywhere }
+
+/* the menu: names under the pictures, because there is no room beside them */
+.now-b { display: none }
+@media (max-width: 1080px) {
+  :root { --rail: 62px }
+  .rail { gap: 12px; padding: 10px 4px calc(10px + var(--sb)); scrollbar-width: none }
+  .brand { min-height: 38px }
+  .who-now { min-height: 48px }
+  .nav { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .nav a { flex-direction: column; gap: 5px; min-height: 56px }
+  .nav a > span { display: block; flex: none; width: var(--rail); margin-inline: -4px; font-size: 10.5px; line-height: 1.1; text-align: center }
+  .nav em { right: 5px; top: 3px }
+  .wide-list { position: fixed; left: calc(var(--sl) + var(--rail) + 4px); right: auto; top: calc(var(--st) + 58px); width: 250px; max-height: 70dvh }
+  .now-b { grid-column: 2; grid-row: 2; display: grid; gap: 8px; padding: 10px var(--pad) calc(12px + var(--sb)); background: var(--deck); box-shadow: 0 -1px 0 var(--line) }
+  .now-b > span { display: flex; justify-content: space-between; gap: 14px; font-size: 13.5px }
+  .now-b b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .now-b small { flex: none; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums }
+  .typing .now-b { display: none }
+  .kind { grid-template-columns: minmax(0, 1fr) }
+  .welcome .brand { justify-content: flex-start }
+  .welcome .brand span { display: inline }
+  /* messages stay above whatever bar is at the bottom */
+  body { --bar: 14px }
+  body:has(.now-b) { --bar: 72px }
+  body:has(.launch), body:has(.decide) { --bar: 84px }
+  body:has(.launch):has(.now-b) { --bar: 142px }
+  #app .toasts { right: calc(var(--sr) + 12px); bottom: calc(var(--bar) + var(--sb)) }
+}
+
+/* held sideways, and small tablets */
+@media (min-width: 640px) and (max-width: 1080px) {
+  .page, .job, .v-make .split { padding-inline: 20px }
+  .decide { margin-inline: -20px; padding-inline: 20px }
+  .split, .split.review, .v-make:has(.monitor.long) .split { grid-template-columns: minmax(0, 1fr) minmax(230px, 34%); gap: 26px }
+  .split.review.long, .v-video .done-split:has(.final.long) { grid-template-columns: minmax(0, 1fr) minmax(260px, 44%); gap: 26px }
+  .v-video .done-split { grid-template-columns: auto minmax(0, 1fr) }
+  .final.short video { height: auto; width: min(38vw, calc((100dvh - 40px) * .5625)) }
+  .style-grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)) }
+  .row h3 button { grid-template-columns: 112px minmax(0, 1fr) auto }
+}
+@media (max-height: 520px) and (min-width: 640px) {
+  .rail { gap: 5px; padding-block: 7px }
+  .brand { min-height: 28px }
+  .brand img { width: 26px; height: 26px }
+  .who-now { min-height: 38px }
+  .nav { gap: 1px }
+  .nav a { min-height: 39px }
+  .nav a > span { display: none }
+  .wide-list { top: calc(var(--st) + 42px) }
+  .page, .job, .v-make .split { padding-top: 14px }
+  .side { top: 12px }
+  .side .hint, .launch p { display: none }
+  .monitor.short .glass { height: auto; width: min(100%, calc((100dvh - 84px) * .5625)) }
+  .v-video .monitor.short .glass { width: min(100%, calc((100dvh - 146px) * .5625)) }
+  .launch { padding: 12px 14px calc(8px + var(--sb)) }
+  .job { gap: 12px; padding-top: 6px }
+  .job-h { position: relative; gap: 4px 20px }
+  .job-h h1 { margin: 0 0 4px; font-size: 20px }
+  .job-h .menu { position: absolute; right: 0; top: 0 }
+  .back { min-height: 30px }
+  .sheet { gap: 8px }
+  .sheet .head .seg button { min-height: 34px; padding: 0 11px }
+  .decide { padding-block: 8px calc(8px + var(--sb)) }
+  .welcome { padding-top: 20px }
+  .welcome-b { gap: 22px }
+}
+
+/* upright: one column */
+@media (max-width: 639px) {
+  h1 { font-size: 22px }
+  .page, .job, .v-make .split { padding: 18px var(--pad) 28px }
+  .job, .v-make .split { padding-bottom: 0 }
+  .page { gap: 22px }
+  .text.huge { font-size: 23px }
+  .cols, .cols.three, .welcome .cols { grid-template-columns: minmax(0, 1fr) }
+  .split, .split.review, .split.review.long, .v-make:has(.monitor.long) .split, .v-video .done-split, .v-video .done-split:has(.final.long) { display: flex; flex-direction: column; align-items: stretch; gap: 26px }
+  .monitor.short .glass { width: min(100%, calc(46dvh * .5625)) }
+
+  /* new video: the picture follows the style, so that it changes before your eyes */
+  .compose { display: contents }
+  .compose > .topic { order: 1 }
+  .compose > .kind { order: 2 }
+  .compose > .style-pick { order: 3 }
+  .v-make .side { order: 4 }
+  .compose > section:not([class]) { order: 5 }
+  .compose > .launch { order: 6; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: auto calc(-1 * var(--pad)) 0; padding: 20px var(--pad) calc(12px + var(--sb)) }
+  .launch-how { display: grid; gap: 5px }
+  .launch-how .seg { width: 100% }
+  .launch-how .seg button { flex: 1; justify-content: center }
+  .launch p { max-width: none }
+  .launch .main { width: 100%; min-height: 50px }
+  .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .marks { gap: 2px }
+  .marks button { padding: 0 7px }
+  .row h3 button { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px }
+  .tiles.looks.long, .tiles.caps, .tiles.marks-grid { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)) }
+
+  /* videos */
+  .video { gap: 10px 12px }
+  .video-a .btn:not(.only) { flex: 1 }
+  .video-a:not(:has(> .btn)) { justify-content: flex-end; margin-top: -14px }
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px }
+  .shelf .thumb { height: auto; aspect-ratio: 9/14 }
+  .shelf .thumb.long { aspect-ratio: 16/9 }
+  .shelf .video-a:not(:has(> .btn)) { margin-top: 0 }
+
+  /* one video */
+  .job { gap: 16px }
+  .job-h { position: relative; gap: 8px }
+  .job-h h1 { margin: 2px 0 5px }
+  .job-h > .line { width: 100% }
+  .job-h .menu { position: absolute; right: -6px; top: -4px }
+  .steps { gap: 3px 12px }
+  .split.review { gap: 16px }
+  .split.review .monitor.short .glass { width: min(100%, calc(40dvh * .5625)) }
+  .lines li { grid-template-columns: 44px minmax(0, 1fr) 42px; gap: 0 6px; padding: 8px 0 8px 8px; border-bottom-color: var(--line); border-radius: 0 }
+  .lines .pict { grid-column: 1; grid-row: 1; width: 44px; height: 40px }
+  .lines .at { grid-column: 1; grid-row: 2; font: 11.5px/20px Code; text-align: center; padding: 0 }
+  .lines .say { grid-column: 2; grid-row: 1/span 2 }
+  .lines li > .menu { grid-column: 3; grid-row: 1/span 2 }
+  .ask-line, .scene-form { grid-column: 1/-1; grid-row: 3 }
+  .ask-line { flex-wrap: wrap }
+  .ask-line .text { flex: 1 0 100% }
+  .item { padding-bottom: 10px; border-bottom: 1px solid var(--line2) }
+  .item > * { flex: 1 1 40% }
+  .item > .pic { flex: 0 0 34px }
+  .item > .btn { flex: 0 0 42px }
+  .item > .select { flex: 1 1 30% }
+  .change, .own-media { grid-template-columns: minmax(0, 1fr) }
+  .decide { flex-direction: column; align-items: stretch; gap: 11px; margin-inline: calc(-1 * var(--pad)); padding: 13px var(--pad) calc(13px + var(--sb)) }
+  .decide > div:first-child { min-width: 0; flex: none }
+  .decide .line { display: grid }
+  .decide .main { min-height: 50px; order: -1 }
+  .decide .progress { max-width: none }
+  .notice { flex-wrap: wrap }
+  .notice .btn { width: 100% }
+  .final { display: grid; justify-items: center }
+  .final.short video { height: 54dvh }
+  .side-b { padding-bottom: calc(28px + var(--sb)) }
+  .thumb-big.short { width: 190px }
+
+  /* plan, styles, first steps */
+  .strip { padding: 14px }
+  .strip-b { display: grid }
+  .per-day { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 10px }
+  .per-day .stepper button { width: 37px }
+  .strip-c { padding-top: 2px }
+  .strip-c .line { display: grid; gap: 12px }
+  .days button { flex: 1; width: auto }
+  .topics li { grid-template-columns: 26px minmax(0, 1fr) 42px; gap: 8px 12px }
+  .topics .btn.small { grid-column: 2; grid-row: 2; justify-self: start }
+  .topics em { grid-column: 2/-1; grid-row: 2; place-self: center end }
+  .topics .menu { grid-column: 3; grid-row: 1 }
+  .skill-grid { grid-template-columns: minmax(0, 1fr) }
+  .skill { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px }
+  .page-h.with-pic { gap: 14px }
+  .welcome { padding: 5dvh 20px calc(32px + var(--sb)) }
+  .welcome-b { gap: 34px }
+  .welcome h1 { font-size: 26px }
+  .welcome .btn.main { min-height: 50px; padding: 0 26px }
+  .welcome .line .btn { min-height: 50px }
+  body:has(.launch) { --bar: 172px }
+  body:has(.launch):has(.now-b) { --bar: 230px }
+  body:has(.decide) { --bar: 218px }
+  :root body.typing { --bar: 10px }
+  #app .toasts { left: 10px; right: 10px; justify-items: stretch }
+  #app:has(.rail) .toasts { left: calc(var(--rail) + 8px); right: 8px }
+  .toast { max-width: none }
+  .toast span { flex: 1 }
+  .toast button { flex: none; min-height: 30px; text-decoration: underline; text-underline-offset: 4px }
+}

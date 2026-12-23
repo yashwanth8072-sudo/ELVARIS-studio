@@ -14,6 +14,7 @@ The first start asks for your channel and the script writer, then downloads the 
 
 | | Computer | Phone |
 |---|---|---|
+| Layout | Menu on the left, form and picture side by side | The same when the phone is held sideways. Upright, everything stands in one column beside the menu |
 | Script writer | Claude Code, Anthropic API, other service, own script | Anthropic API, other service, own script. For your own script the app prepares a request that you paste into the Claude app |
 | Finished videos | A folder on the Desktop | Inside the app. *Save* puts them into the gallery, *Share* hands them to YouTube and other apps |
 | Size | Up to 4K | From 720p, no 4K |

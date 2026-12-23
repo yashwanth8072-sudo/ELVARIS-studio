@@ -1,6 +1,6 @@
 {
   "name": "elvaris-studio-mobile",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ELVARIS studio for the phone: writes, voices, draws and saves videos on the phone itself.",
   "type": "module",
   "private": true,

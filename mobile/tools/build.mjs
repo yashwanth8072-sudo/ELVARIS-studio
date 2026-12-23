@@ -25,7 +25,9 @@ for (const f of Object.keys(PATCHES)) if (!used.has(f)) throw new Error(`${f} is
 const nm = (f) => path.join(HERE, 'node_modules', f); for (const f of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) fs.copyFileSync(nm(`onnxruntime-web/dist/${f}`), O('lib', f)); for (const f of ['espeak-ng.js', 'espeak-ng.wasm']) fs.copyFileSync(nm(`espeak-ng/dist/${f}`), O('lib', f));
 
 // ── style sheets, page ──
-fs.writeFileSync(O('style.css'), (fs.readFileSync(path.join(ROOT, 'ui/style.css'), 'utf8') + '\n' + fs.readFileSync(src('app/mobile.css'), 'utf8')).replaceAll('url(/assets/', 'url(assets/'));
+// a phone held sideways has room for the form and the picture side by side, so the computer's rules for narrow windows start later
+const sheet = fs.readFileSync(path.join(ROOT, 'ui/style.css'), 'utf8'), narrow = '@media (max-width: 860px)'; if (sheet.split(narrow).length !== 2) throw new Error(`ui/style.css: expected "${narrow}" exactly once`);
+fs.writeFileSync(O('style.css'), (sheet.replace(narrow, '@media (max-width: 639px)') + '\n' + fs.readFileSync(src('app/mobile.css'), 'utf8')).replaceAll('url(/assets/', 'url(assets/'));
 for (const f of ['index.html', 'manifest.webmanifest']) fs.copyFileSync(src(`app/${f}`), O(f)); fs.copyFileSync(path.join(ROOT, 'ui/icon.svg'), O('icon.svg')); fs.cpSync(src('app/icons'), O('icons'), { recursive: true });
 
 // ── drawings, fonts, maps, dictionaries ── (browsers have no Brotli for page code, so those files are packed again)
