@@ -1,0 +1,48 @@
+// The dashboard: what needs you, what is being made, today's plan and what was finished. Every number comes from the studio itself.
+import { h } from '../lib/dom.js';
+import { S, channel, go, pickChannel, when } from '../lib/store.js';
+import { Btn, Icon, Mark, Progress, Tally, statusLine } from '../lib/controls.js';
+import { begin } from './make.js';
+import { Thumb } from './videos.js';
+
+const DAY = 864e5, dayStart = (t) => new Date(t).setHours(0, 0, 0, 0), many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+const Card = ({ title, text, size, kids, side, class: c = '' }) => h('section', { class: `card ${size} ${c}`, key: title }, h('header', { class: side ? 'head2' : '' }, h('div', {}, h('h2', {}, title), text && h('p', { class: 'hint' }, text)), side), kids);
+const Stat = ({ name, value, extra, tone, icon, to }) => h('a', { class: 'stat', href: `#/${to}`, key: name }, h('span', {}, h('small', {}, name), h('b', {}, value, extra && h('em', { class: tone || '' }, extra))), h('i', { 'aria-hidden': 'true' }, Icon({ n: icon, s: 22 })));
+
+/** half a ring: how much of today's plan is finished */
+function Gauge({ done, all }) {
+  const u = all ? Math.min(1, done / all) : 0, L = Math.PI * 80, arc = 'M20 100a80 80 0 0 1 160 0', line = { d: arc, fill: 'none', 'stroke-width': 13, 'stroke-linecap': 'round' };
+  return h('div', { class: 'gauge', role: 'img', 'aria-label': all ? `${done} of ${all} planned videos are finished today` : 'Nothing is planned today' }, h('svg', { viewBox: '0 0 200 112' }, h('path', { ...line, stroke: '#22285a' }), u > 0 && h('path', { ...line, stroke: '#0075ff', 'stroke-dasharray': `${u * L} ${L * 2}` })), h('div', {}, h('b', {}, all ? `${Math.round(u * 100)}%` : '–'), h('small', {}, all ? `${done} of ${many(all, 'video')}` : 'Nothing planned')));
+}
+/** finished videos per day; Shorts and long videos stacked */
+function Chart({ jobs, days = 14 }) {
+  const from = dayStart(Date.now() - (days - 1) * DAY + DAY / 24), D = Array.from({ length: days }, (_, i) => { const d = new Date(from); d.setDate(d.getDate() + i); return { t: d.getTime(), short: 0, long: 0 }; });
+  for (const j of jobs) { const d = D.find((x) => x.t === dayStart(j.finishedAt)); if (d) d[j.format === 'long' ? 'long' : 'short']++; }
+  const W = 700, H = 230, l = 30, b = 26, top = Math.max(4, ...D.map((d) => d.short + d.long)), step = Math.ceil(top / 4), max = step * 4, y = (n) => (H - b) - (n / max) * (H - b - 10), w = (W - l) / days, bw = Math.min(22, w * 0.5), name = (t) => new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' });
+  const col = (x, a, z, fill, end) => { const y0 = y(a), y1 = y(z) + (end ? 0 : 2), r = end ? 4 : 0; return h('path', { d: `M${x} ${y0}V${y1 + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${y0}z`, fill }); };
+  return h('div', { class: 'chart' }, h('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': `Finished videos per day: ${D.filter((d) => d.short + d.long).map((d) => `${name(d.t)}: ${many(d.short, 'Short')}, ${many(d.long, 'long video')}`).join('; ') || 'none yet'}` },
+    [0, 1, 2, 3, 4].map((i) => h('g', { key: `g${i}` }, h('line', { x1: l, x2: W, y1: y(i * step), y2: y(i * step), stroke: '#ffffff', 'stroke-opacity': i ? 0.09 : 0.25 }), h('text', { x: l - 10, y: y(i * step) + 4, 'text-anchor': 'end' }, i * step))),
+    D.map((d, i) => { const x = l + w * i + (w - bw) / 2; return h('g', { key: `d${i}` }, h('title', {}, `${name(d.t)}: ${many(d.short, 'Short')}, ${many(d.long, 'long video')}`), h('rect', { class: 'hit', x: l + w * i, y: 6, width: w, height: H - b - 6, rx: 6 }), d.short > 0 && col(x, 0, d.short, '#2d8cfc', !d.long), d.long > 0 && col(x, d.short, d.short + d.long, '#01b574', true), (days - 1 - i) % 3 === 0 && h('text', { x: l + w * (i + 0.5), y: H - 6, 'text-anchor': 'middle' }, i === days - 1 ? 'Today' : name(d.t))); })));
+}
+const quick = (e) => { e.preventDefault(); const topic = new FormData(e.target).get('topic').trim(); if (topic) begin({ topic }); else go('make'); };
+function Hello({ c, asks, work }) {
+  const hour = new Date().getHours(); return h('section', { class: 'card hello w5', key: 'hello' }, h('div', {}, h('p', {}, hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'), h('h2', {}, c.name), h('p', {}, asks.length ? `${many(asks.length, 'video')} ${asks.length === 1 ? 'waits' : 'wait'} for your yes.` : work.length ? `${many(work.length, 'video')} in the works. Nothing needs you now.` : 'Nothing is waiting. What is the next video about?')),
+    h('form', { class: 'quick', onsubmit: quick }, h('input', { class: 'text', name: 'topic', 'aria-label': 'Topic of the next video', placeholder: 'Topic of the next video', autocomplete: 'off' }), h(Btn, { kind: 'main', type: 'submit' }, 'Start')));
+}
+function Checks({ d }) {
+  const writer = { claude: 'Claude Code', api: 'Anthropic API', other: 'Other service', none: 'You write the scripts' }[d.settings.provider], row = (icon, name, text, ok, say) => h('a', { href: '#/settings', key: name, class: 'inner' }, h('i', { 'aria-hidden': 'true' }, Icon({ n: icon })), h('div', {}, h('b', {}, name), h('small', {}, text)), h('em', { class: ok ? '' : 'no' }, say));
+  return h('div', { class: 'checks' }, row('mic', 'Voices', d.voice.ready ? 'On this computer' : d.voice.busy ? 'Downloading' : 'Not downloaded yet', d.voice.ready, d.voice.ready ? 'Ready' : d.voice.busy ? `${Math.round(d.voice.progress * 100)}%` : 'Missing'), row('pen', 'Script writer', writer, true, d.settings.provider === 'none' ? 'By hand' : 'Chosen'), row('folder', 'Disk space', 'Where the videos are made', d.free > 5, `${Math.round(d.free)} GB free`));
+}
+export function Home() {
+  const d = S.data, c = channel(), J = d.jobs, asks = J.filter((j) => j.status.startsWith('review')), work = J.filter((j) => !['done', 'failed', 'cancelled'].includes(j.status) && !j.status.startsWith('review')), done = J.filter((j) => j.status === 'done'), today = done.filter((j) => j.finishedAt >= dayStart(Date.now())).length, P = d.plan.filter((p) => p.on && p.today), pDone = P.reduce((n, p) => n + p.done.short + p.done.long, 0), pAll = P.reduce((n, p) => n + p.target.short + p.target.long, 0), latest = [...J].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
+  const news = [...done.map((j) => ({ j, t: j.finishedAt, icon: 'check', c: 'var(--good)', say: 'Finished' })), ...asks.map((j) => ({ j, t: j.updatedAt, icon: 'bell', c: 'var(--you)', say: 'Needs your yes' })), ...J.filter((j) => j.status === 'failed').map((j) => ({ j, t: j.updatedAt, icon: 'x', c: 'var(--bad)', say: 'Did not finish' })), ...work.map((j) => ({ j, t: j.createdAt, icon: 'make', c: 'var(--ch-text)', say: 'Started' }))].sort((a, b) => b.t - a.t).slice(0, 6);
+  return h('div', { class: 'page' }, h('header', { class: 'page-h' }, h('h1', {}, 'Dashboard'), h(Btn, { kind: 'main', icon: 'plus', onclick: () => go('make') }, 'New video')),
+    h('div', { class: 'stats' }, h(Stat, { name: 'Needs your yes', value: asks.length, icon: 'bell', to: 'videos' }), h(Stat, { name: 'In the works', value: work.length, icon: 'make', to: 'videos' }), h(Stat, { name: 'Finished', value: done.length, extra: today ? `+${today} today` : '', icon: 'videos', to: 'videos' }), h(Stat, { name: 'Topics saved', value: d.topics.length, icon: 'idea', to: 'plan' })),
+    h('div', { class: 'dash' }, h(Hello, { c, asks, work }),
+      h(Card, { title: 'Today’s plan', text: 'All channels together', size: 'w3' }, h(Gauge, { done: pDone, all: pAll }), !pAll && h(Btn, { small: true, onclick: () => go('plan') }, 'Set up the daily plan')),
+      h(Card, { title: 'Channels', text: 'Videos planned for today', size: 'w4' }, h('div', { class: 'chan' }, d.channels.slice(0, 4).map((x) => { const p = P.find((q) => q.channelId === x.id), n = p ? p.done.short + p.done.long : 0, all = p ? p.target.short + p.target.long : 0; return h('a', { href: '#/plan', key: x.id, class: 'inner', onclick: () => pickChannel(x.id) }, h(Mark, { c: x }), h('b', {}, x.name), h('span', {}, p ? `${n} of ${all}` : 'Plan off'), h('div', { class: 'bar' }, h('i', { style: `--c:${x.color};width:${all ? Math.min(100, (n / all) * 100) : 0}%` }))); }))),
+      h(Card, { title: 'Finished videos', text: 'Last 14 days', size: 'w7', side: h('div', { class: 'legend' }, h('span', {}, h('i', { style: '--c:#2d8cfc' }), 'Shorts'), h('span', {}, h('i', { style: '--c:#01b574' }), 'Long videos')) }, h(Chart, { jobs: done })),
+      h(Card, { title: 'Studio', text: 'What the videos are made with', size: 'w5' }, h(Checks, { d })),
+      h(Card, { title: 'Latest videos', size: 'w8', side: J.length > 0 && h('a', { class: 'link', href: '#/videos' }, 'All videos') }, latest.length ? h('table', { class: 'table' }, h('thead', {}, h('tr', {}, ['Video', 'Channel', 'Status'].map((x) => h('th', { key: x, scope: 'col' }, x)))), h('tbody', {}, latest.map((j) => h('tr', { key: j.id }, h('td', {}, h('a', { href: `#/video/${j.id}` }, h('span', { class: `thumb ${j.format}` }, Thumb({ j }).kids), h('span', {}, j.title))), h('td', {}, j.channelName), h('td', {}, h('span', { class: 'state' }, h(Tally, { job: j }), statusLine(j)), h(Progress, { job: j })))))) : h('p', { class: 'none' }, 'Your first video will show up here.')),
+      h(Card, { title: 'Activity', size: 'w4', class: 'last' }, news.length ? h('ol', { class: 'events' }, news.map((n) => h('li', { key: n.j.id, style: `--c:${n.c}` }, h('i', { 'aria-hidden': 'true' }, Icon({ n: n.icon, s: 17 })), h('div', {}, h('a', { href: `#/video/${n.j.id}` }, n.j.title), h('small', {}, `${n.say} · ${when(n.t)}`))))) : h('p', { class: 'none' }, 'Nothing yet.'))));
+}

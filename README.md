@@ -25,6 +25,9 @@ Scripts are written by Claude. The studio uses **Claude Code** with the Claude p
 
 Voices, pictures, music, captions and the video itself are made on your computer and cost nothing.
 
+## Dashboard
+The studio opens on the dashboard: what needs your yes, what is being made, today's plan per channel, the videos of the last 14 days and the latest activity.
+
 ## Make a video
 1. **New video**: write the topic, choose Short or long, the length and a style. The picture on the right shows your settings live.
 2. **Is this script OK?** Read it, change any line or picture, or ask for changes in your own words.

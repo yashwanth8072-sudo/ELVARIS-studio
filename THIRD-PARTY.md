@@ -8,6 +8,8 @@
 | eSpeak NG, for words and languages outside the dictionaries, installed from npm | GPL-3.0 | `node_modules/espeak-ng` |
 | FFmpeg, installed through ffmpeg-static as a separate program | GPL-3.0 | `node_modules/ffmpeg-static` |
 | ONNX Runtime (Microsoft), @napi-rs/canvas | MIT | `node_modules` |
+| Look of the window: colours, card and page layout and background picture from Vision UI Dashboard (Simmmple and Creative Tim) | MIT | `ui` |
+| Plus Jakarta Sans, the window's font | SIL Open Font License 1.1 | `ui/fonts` |
 | Anthropic SDK for TypeScript | MIT | `node_modules/@anthropic-ai/sdk` |
 | World borders: Natural Earth (public domain) through world-atlas (ISC) | | `assets/map` |
 | Fonts: Archivo, Alfa Slab One, Anton, Bangers, Bebas Neue, Caveat Brush, Courier Prime, Fredoka, Instrument Serif, Lora, JetBrains Mono, Montserrat, Oxanium, Playfair Display, Poppins, Cabin Sketch | SIL Open Font License 1.1 | `assets/fonts` |
