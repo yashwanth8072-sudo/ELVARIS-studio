@@ -10,6 +10,7 @@ import { makeOverlays, grade, transition, T_LEN, TRANSITIONS, progressBar, camer
 import { LOOKS } from './looks.js';
 import { WORDS } from './i18n.js';
 import { EVENTS, motionOf } from './actors.js';
+import { makePage } from './page.js';
 
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\p{M}]/gu, '');
 const LATE = new Set(['stat', 'people', 'verdict']);          // their number or stamp should wait for the voice
@@ -38,11 +39,12 @@ export function sceneTimes(scenes, words, duration) {
 
 /** all sound cues and cuts, without drawing anything (used by the sound mixer) */
 export function compile(story, timing, settings = {}) {
-  const o = { ...DEFAULTS, ...settings }, look = LOOKS[story.look] ? story.look : 'aurora', L = LOOKS[look], short = story.format !== 'long', seed = story.seed || 1, words = timing.words, duration = timing.duration, span = sceneTimes(story.scenes, words, duration), lang = WORDS[story.lang] ? story.lang : 'en';
+  // on a page the pictures only hold the eye: hard cuts, everything there from the first moment, nothing waits for a voice
+  const page = settings.layout === 'page', o = { ...DEFAULTS, ...settings, ...(page ? { transition: 'cut', shake: false } : {}) }, look = LOOKS[story.look] ? story.look : 'aurora', L = LOOKS[look], short = story.format !== 'long', seed = story.seed || 1, words = timing.words, duration = timing.duration, span = sceneTimes(story.scenes, words, duration), lang = WORDS[story.lang] ? story.lang : 'en';
   const pool = o.transition === 'mix' ? Object.keys(TRANSITIONS).filter((k) => !['auto', 'mix', 'cut'].includes(k)) : o.transition === 'auto' ? L.transitions : [TRANSITIONS[o.transition] ? o.transition : 'cut']; let prev = '';
   const scenes = story.scenes.map((sc, i) => {
     const { s, e } = span[i], d = Math.max(0.3, e - s), v = sc.visual || {}, type = SCENES[v.type] ? v.type : 'hero', rel = words.filter((w) => w.part === i).map((w) => ({ w: w.w, s: Math.max(0, w.s - s), e: w.e - s })), items = (v.items || []).filter(Boolean).slice(0, 12), q = rng(hash(`${seed}|tr|${i}`));
-    const T = items.length ? itemTimes(items, rel, d, type) : [], F = { v, d, key: `${i}`, i, type, say: sc.say || '', words: rel, items: items.map((I, j) => { const motion = motionOf(I.motion), ev = EVENTS.has(motion); return { ...I, motion: motion || undefined, t: i === 0 && j === 0 && !LATE.has(type) ? -0.35 : ev ? (j ? Math.min(T[j], 0.5 + j * 0.15) : 0.05) : T[j], act: ev ? clamp(I.at ? T[j] + 0.12 : d * 0.6, 0.9, Math.max(0.9, d - 0.55)) : undefined }; }), place: FULL.has(type) ? '' : placeName(v.place) || '', look, plate: 0, channel: story.channel || '', t: WORDS[lang], emphasis: sc.emphasis || [] };
+    const T = page ? items.map((_, j) => j * Math.min(0.3, d / 8)) : items.length ? itemTimes(items, rel, d, type) : [], F = { v, d, key: `${i}`, i, type, say: sc.say || '', words: rel, items: items.map((I, j) => { const motion = motionOf(I.motion), ev = EVENTS.has(motion); return { ...I, motion: motion || undefined, t: (i === 0 || page) && j === 0 && !LATE.has(type) ? -0.35 : ev ? (j ? Math.min(T[j], 0.5 + j * 0.15) : 0.05) : T[j], act: ev ? clamp(I.at ? T[j] + 0.12 : d * 0.6, 0.9, Math.max(0.9, d - 0.55)) : undefined }; }), place: FULL.has(type) ? '' : placeName(v.place) || '', look, plate: 0, channel: story.channel || '', t: WORDS[lang], emphasis: sc.emphasis || [] };
     F.plate = !!F.place || !!L.busy; F.stamp = type === 'verdict' ? clamp(items[0]?.at ? T[0] : d * 0.5, 0.5, Math.max(0.55, d - 0.6)) : 0;
     let tr = 'cut'; if (i) { const c = pool.filter((k) => k !== prev || pool.length === 1); tr = c[Math.floor(q() * c.length)] || 'cut'; if (d < 1 || span[i - 1].e - span[i - 1].s < 0.9) tr = 'cut'; if (type === 'chapter' && o.transition === 'auto') tr = look === 'parchment' ? 'page' : look === 'noir' ? 'flash' : 'zoom'; prev = tr; }
     // long scenes get a change of framing at a phrase break, so the picture never sits still for long
@@ -52,11 +54,13 @@ export function compile(story, timing, settings = {}) {
     return { i, s, e, d, F, type, tr, shown, len: Math.min(T_LEN[tr] || 0, d * 0.45, i ? (span[i - 1].e - span[i - 1].s) * 0.45 : 9), punches, own };
   });
   const cues = []; for (const q of scenes) { if (q.i && T_CUE[q.tr]) cues.push({ t: Math.max(0, q.s - q.len * 0.4), k: T_CUE[q.tr], scene: q.i, cut: 1 }); for (const u of SCENES[q.type].cues?.(q.F) || []) if (u && u.k && u.t < q.d) cues.push({ t: q.s + Math.max(0, u.t), k: u.k, scene: q.i }); }
-  cues.sort((a, b) => a.t - b.t); return { o, look, L, short, seed, lang, words, duration, scenes, cues };
+  cues.sort((a, b) => a.t - b.t); return { o, page, look, L, short, seed, lang, words, duration, scenes, cues };
 }
 const overlap = (a, b) => { const A = String(a).split(/\s+/).map(norm).filter(Boolean), B = new Set(String(b || '').split(/\s+/).map(norm)); return A.length ? A.filter((w) => B.has(w)).length / A.length : 0; };
 
-export async function makeFilm({ env, lib, story, timing, settings = {}, k = 1, logo = null, media = null }) {
+/** `settings.layout` 'page' puts the film in a window above still text; everything else fills the frame */
+export const makeFilm = (args) => (args.settings?.layout === 'page' && args.story.format !== 'long' ? makePage(args, fullFilm) : fullFilm(args));
+async function fullFilm({ env, lib, story, timing, settings = {}, k = 1, logo = null, media = null }) {
   const Q = compile(story, timing, settings), { o, L, short, seed, duration } = Q, S = makeStage({ env, lib, look: Q.look, format: short ? 'short' : 'long', k, seed, lang: Q.lang }); S.duration = duration;
   const cap = { ...o.captions }; if (!cap.style || cap.style === 'auto') cap.style = L.captions; const captions = makeCaptions(S, Q.words, cap, Q.scenes.map((q) => q.F.emphasis)), mark = makeWatermark(S, o.watermark, logo), P = clamp(Number(o.intensity ?? 1), 0, 2), overlays = makeOverlays(S, o.overlays === 'auto' ? L.overlays : o.overlays || [], P), gradeId = o.grade === 'auto' ? L.grade : o.grade;
   for (const q of Q.scenes) q.F.logo = logo; const ready = new Map(), backs = new Map(); let A = null, B = null;
@@ -69,7 +73,7 @@ export async function makeFilm({ env, lib, story, timing, settings = {}, k = 1, 
   function scene(c, q, time) {
     const t = clamp(time - q.s, 0, q.d + 1), r = ready.get(q.i); if (!r) return; const cam = cameraAt(o.camera, t, q.d, hash(`${seed}c${q.i}`), P); let z = cam.z, fx = 0; let side = 0; q.punches.forEach((p, j) => { if (t >= p) side = j + 1; }); if (side % 2) { z *= 1.11; fx = (hash(`${q.i}${side}`) % 3 - 1) * 26; } const lim = ZOOM[q.type] ?? (short ? 1.1 : 1.12); if (z > lim) { z = lim - 0.012 + (z - lim) * 0.1; } if (lim < 1.08) fx = 0; let sx = 0, sy = 0; for (const h of shakes) if (time > h && time < h + 0.35) { const a = 13 * P * (1 - (time - h) / 0.35) ** 2; sx += Math.sin(time * 91) * a; sy += Math.cos(time * 77) * a; }
     const about = (zz, fn) => { c.save(); c.translate(S.W / 2 + sx + fx, S.box.cy + sy + cam.y * 9); if (cam.r) c.rotate(cam.r); c.scale(zz, zz); c.translate(-S.W / 2, -S.box.cy); fn(); c.restore(); };
-    if (q.F.clip) { const im = q.F.clip.frame?.(t); if (im) about(1.02 + (z - 1) * 0.8, () => { const s = Math.max(S.W / im.width, S.H / im.height); c.drawImage(im, S.W / 2 - (im.width * s) / 2, S.H / 2 - (im.height * s) / 2, im.width * s, im.height * s); }); else { c.fillStyle = L.bg[0]; c.fillRect(0, 0, S.W, S.H); } c.fillStyle = S.dark ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.12)'; c.fillRect(0, 0, S.W, S.H); }
+    if (q.F.clip) { const im = q.F.clip.frame?.(t); if (im) about(1.02 + (z - 1) * 0.8, () => { const s = Math.max(S.W / im.width, S.H / im.height); c.drawImage(im, S.W / 2 - (im.width * s) / 2, S.H / 2 - (im.height * s) / 2, im.width * s, im.height * s); }); else { c.fillStyle = L.bg[0]; c.fillRect(0, 0, S.W, S.H); } if (Q.page) return; c.fillStyle = S.dark ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.12)'; c.fillRect(0, 0, S.W, S.H); }
     else if (r.back) about(1 + Math.max(0.012, (z - 1) * 0.7 + 0.012), () => r.back.draw(c, time, { x: cam.x, y: cam.y })); else { c.fillStyle = L.bg[0]; c.fillRect(0, 0, S.W, S.H); }
     about(z, () => SCENES[q.type].draw(c, S, q.F, r.D, t));
   }

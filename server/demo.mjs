@@ -2,8 +2,9 @@
 import { cleanOptions, cleanWatermark, resolve, filmSettings } from './options.mjs';
 import { getSkill } from './skills.mjs';
 import { getSettings } from './store.mjs';
+import { highlightsIn } from './writer/director.mjs';
 import { voicePace } from './voice/voices.mjs';
-import { estimate } from '../engine/estimate.js';
+import { estimate, pageTiming } from '../engine/estimate.js';
 
 const say = {
   en: ['Honey never spoils.', 'Jars from ancient Egypt were still good after three thousand years.', 'It is only about seventeen percent water,', 'so nothing can live in it.', (c) => `Follow ${c} for more.`],
@@ -18,6 +19,6 @@ const LABEL = { en: ['3,000 years old', 'water in honey', 'Dry sugar'], hi: ['3,
 export function demoFilm({ options, style = '', channel, watermark }) {
   const o = cleanOptions(options || channel.options), skill = getSkill(style || (o.style !== 'auto' ? o.style : '')) || getSkill('true-story'), R = resolve(o, skill, { seed: 1 }), T = say[R.lang] || say.en, L = LABEL[R.lang] || LABEL.en, name = channel.name || 'Your channel';
   const pics = [{ type: 'hero', items: [{ icon: 'honey pot', motion: 'glow' }] }, { type: 'setting', place: 'desert', items: [{ icon: 'pyramid' }, { icon: 'amphora', label: L[0] }] }, { type: 'stat', unit: '%', items: [{ label: L[1], value: 17, icon: 'droplet' }] }, { type: 'change', items: [{ icon: 'microbe', motion: 'shake' }, { icon: 'honey pot', label: L[2], motion: 'still' }] }, { type: 'cta', items: [] }];
-  const scenes = T.map((s, i) => ({ say: typeof s === 'function' ? s(name) : s, visual: pics[i] })).slice(0, R.cta ? 5 : 4), timing = estimate(scenes.map((s) => ({ text: s.say, pause: 0 })), { rate: R.pace / voicePace(R.voice, getSettings().paces) });
-  return { story: { format: o.format, look: R.look, lang: R.lang, channel: name, seed: 5, scenes }, timing, settings: filmSettings(R, cleanWatermark(watermark || channel.watermark, name)), final: { look: R.look, captions: R.captions.style, voice: R.voice, music: R.music, pace: R.pace }, real: false };
+  const scenes = T.map((s, i) => ({ say: typeof s === 'function' ? s(name) : s, visual: pics[i] })).slice(0, R.cta ? 5 : 4); if (R.layout) scenes.forEach((s, i) => { s.emphasis = i ? highlightsIn(s.say) : []; }); const timing = R.layout ? pageTiming(scenes.map((s) => s.say), R.seconds) : estimate(scenes.map((s) => ({ text: s.say, pause: 0 })), { rate: R.pace / voicePace(R.voice, getSettings().paces) });
+  return { story: { format: o.format, look: R.look, lang: R.lang, channel: name, seed: 5, scenes }, timing, settings: filmSettings(R, cleanWatermark(watermark || channel.watermark, name)), final: { look: R.look, captions: R.captions.style, voice: R.voice, music: R.music, pace: R.pace, layout: R.layout }, real: false };
 }

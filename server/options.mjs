@@ -41,10 +41,12 @@ export function resolve(options, skill, { recent = [], seed = 1 } = {}) {
   const matches = (S.looks || []).includes(o.look); if (o.captions.style === 'auto') o.captions.style = (matches && S.captions) || LOOKS[o.look].captions; if (!o.captions.on) o.captions.style = 'none';
   if (o.music === 'auto') o.music = S.music || LOOKS[o.look].music; const lang = { en: ['en-us', 'en-gb'] }[o.lang] || [o.lang]; if (o.voice === 'auto' || !lang.includes(voiceLang(o.voice))) o.voice = S.voice && lang.includes(voiceLang(S.voice)) ? S.voice : VOICES.find((v) => lang.includes(v.lang) && v.top)?.id || 'am_michael';
   o.sfxVol *= S.effects ?? 1;   // a quiet style keeps the owner's volume slider, only lower
-  o.pace = (S.pace || 1) * o.speed; return o;
+  o.pace = (S.pace || 1) * o.speed;
+  // a page has no voice; how long it stands is part of the style
+  o.layout = o.format === 'short' && S.layout === 'page' ? 'page' : ''; if (o.layout) { o.seconds = S.seconds || 8; o.captions.hot ||= S.highlight || ''; o.cta = false; } return o;
 }
 /** what the engine needs to draw, from resolved options */
-export const filmSettings = (o, watermark) => ({ captions: { style: o.captions.style, pos: o.captions.pos, size: o.captions.size, words: o.captions.words || undefined, upper: o.captions.upper, color: o.captions.color, hot: o.captions.hot, font: o.captions.font }, watermark, overlays: o.overlays, grade: o.grade, transition: o.transition, camera: o.camera, intensity: o.intensity, progress: o.progress, shake: o.shake, punch: o.punch });
+export const filmSettings = (o, watermark) => ({ layout: o.layout || '', captions: { style: o.captions.style, pos: o.captions.pos, size: o.captions.size, words: o.captions.words || undefined, upper: o.captions.upper, color: o.captions.color, hot: o.captions.hot, font: o.captions.font }, watermark, overlays: o.overlays, grade: o.grade, transition: o.transition, camera: o.camera, intensity: o.intensity, progress: o.progress, shake: o.shake, punch: o.punch });
 const plain = (set) => Object.entries(set).map(([id, v]) => ({ id, name: typeof v === 'string' ? v : v.name || v.label || id, ...(v.blurb ? { blurb: v.blurb } : {}) }));
 /** every list the app needs for its controls */
 export const choices = () => ({ options: OPTIONS, limits: LIMITS, looks: lookList(), captions: plain(CAPTION_STYLES).filter((c) => c.id !== 'none'), captionPos: plain(CAPTION_POS), wmStyles: plain(WM_STYLES), wmMotion: plain(WM_MOTION), wmPos: plain(WM_POS), overlays: plain(OVERLAYS), grades: plain(GRADES), transitions: plain(TRANSITIONS), cameras: plain(CAMERAS), scenes: Object.entries(SCENES).map(([id, s]) => ({ id, name: s.name, use: s.use, items: s.items })), music: plain(MOODS), voices: VOICES, tones: plain(TONES), places: PLACE_NAMES, motions: MOTIONS, langs: Object.entries(LANG).map(([id, name]) => ({ id, name })), res: Object.entries(RES).map(([id, r]) => ({ id, name: r.label })), quality: plain(QUALITY), fonts: FONTS });

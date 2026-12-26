@@ -89,12 +89,13 @@ function compose(mood, sec, seed, energy = 1, ending = true) {
 /** level a stereo pair to a target loudness, judged on the part of the sound that phones can play, with a soft ceiling */
 export function level(L, R, target = 0.05) { const hop = SR / 2, v = [], a = filter(Float32Array.from(L), 'hp', 230), b = filter(Float32Array.from(R), 'hp', 230); for (let i = 0; i + hop <= L.length; i += hop) v.push((rms(a, i, i + hop) + rms(b, i, i + hop)) / 2); v.sort((x, y) => x - y); const ref = v[Math.floor(v.length * 0.8)] || 0.03, full = Math.max(rms(L), rms(R)), g = Math.min(target / Math.max(1e-4, ref), 0.13 / Math.max(1e-4, full)); for (const x of [L, R]) for (let i = 0; i < x.length; i++) { const y = x[i] * g; x[i] = Math.abs(y) < 0.6 ? y : Math.sign(y) * (0.6 + 0.35 * Math.tanh((Math.abs(y) - 0.6) / 0.35)); } }
 /** music for a whole video: one piece up to two minutes, otherwise three related pieces that take turns */
-export function makeMusic(mood, sec, seed = 1) {
+export function makeMusic(mood, sec, seed = 1, { loop = false } = {}) {
   const n = Math.ceil(sec * SR); let L, R;
-  if (sec <= 125) { ({ L, R } = compose(mood, sec, seed)); } else {
+  if (sec <= 125) { ({ L, R } = compose(mood, sec, seed, 1, !loop)); } else {
     L = new Float32Array(n); R = new Float32Array(n); const M = MOODS[mood] || MOODS.curious, plan = [0.62, 1, 0.45, 0.85], parts = plan.slice(0, 3).map((e, i) => compose(mood, 84, seed + i * 101, e, false)), X = Math.round(2.5 * SR); let o = 0, i = 0; void M;
     while (o < n) { const p = parts[i % 3], len = p.L.length; for (let j = 0; j < len && o + j < n; j++) { const g = Math.min(1, j / X, (len - j) / X); const s = Math.sin((g * Math.PI) / 2); L[o + j] += p.L[j] * s; R[o + j] += p.R[j] * s; } o += len - X; i++; }
   }
-  level(L, R); const fi = Math.round(0.25 * SR), fo = Math.round(Math.min(2.2, sec * 0.08) * SR); for (let i = 0; i < fi; i++) { L[i] *= i / fi; R[i] *= i / fi; } for (let i = 0; i < fo; i++) { const g = (i / fo) ** 1.4; L[n - 1 - i] *= g; R[n - 1 - i] *= g; } return { L, R };
+  level(L, R); const fi = Math.round((loop ? 0.005 : 0.25) * SR), fo = loop ? fi : Math.round(Math.min(2.2, sec * 0.08) * SR);   // a loop starts and stops at full level
+  for (let i = 0; i < fi; i++) { L[i] *= i / fi; R[i] *= i / fi; } for (let i = 0; i < fo; i++) { const g = (i / fo) ** 1.4; L[n - 1 - i] *= g; R[n - 1 - i] *= g; } return { L, R };
 }
 export const _test = { I, D, compose, peak, gain };

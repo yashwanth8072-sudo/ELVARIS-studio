@@ -37,4 +37,12 @@ export function directLine(say, { i = 0, last = false, prev = '', channel = '' }
   if (!pics.length || (i === 0 && n <= 9 && pics[0].k < 7)) return out(vis('words', { text: n <= 14 ? say : say.split(/\s+/).slice(0, 12).join(' '), items: pics.slice(0, 1).map((p) => item({ icon: p.icon })) }), say.split(/\s+/).map(strip).filter((w) => w.length > 4 && !STOP.has(w.toLowerCase())).sort((a, b) => b.length - a.length).slice(0, 1));
   return out(vis('hero', { place, items: pics.slice(0, prev === 'hero' ? 3 : 2).map((p) => item({ icon: p.icon, at: p.at })) }));
 }
+/** a page: the paragraphs the owner made, or the first sentence as the hook and the rest in up to three parts; **words** become highlights */
+export function pageParagraphs(text) {
+  const raw = String(text).replace(/\r/g, '').split(/\n+/).map((p) => p.replace(/^\s*(?:#+|[-•]|\d+[.)])\s+/, '').trim()).filter(Boolean); let list = raw;
+  if (raw.length === 1) { const s = raw[0].match(/[^.!?…।]+[.!?…।]+["”’)*]*|[^.!?…।]+$/g)?.map((x) => x.trim()).filter(Boolean) || raw, rest = s.slice(1), n = Math.min(3, rest.length), count = (x) => x.split(/\s+/).length, all = rest.reduce((a, x) => a + count(x), 0); list = [s[0]]; let had = 0, at = -1; for (const x of rest) { const k = Math.min(n - 1, Math.floor((had / all) * n)); if (k > at) { list.push(x); at = k; } else list[list.length - 1] += ` ${x}`; had += count(x); } }
+  return list.map((p) => ({ text: p.replace(/\*+/g, ''), marks: [...p.matchAll(/\*{1,2}([^*]+)\*{1,2}/g)].map((m) => m[1].trim()) }));
+}
+/** what to colour when nobody chose: the numbers and the words that have a picture */
+export const highlightsIn = (say) => [...new Set([...(say.match(/[$€£₹]?\d[\d,.]*(?:\s?%)?/g) || []).map((x) => x.replace(/[.,]+$/, '')), ...picturesIn(say, 2).map((p) => p.at)])].slice(0, 3);
 export function direct(text, { channel = '', max = 15 } = {}) { let prev = ''; const lines = cutLines(text, max); return lines.map((say, i) => { const s = directLine(say, { i, last: i === lines.length - 1, prev, channel }); prev = s.visual.type; return s; }); }
