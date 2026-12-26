@@ -57,7 +57,7 @@ export function compile(story, timing, settings = {}) {
 const overlap = (a, b) => { const A = String(a).split(/\s+/).map(norm).filter(Boolean), B = new Set(String(b || '').split(/\s+/).map(norm)); return A.length ? A.filter((w) => B.has(w)).length / A.length : 0; };
 
 export async function makeFilm({ env, lib, story, timing, settings = {}, k = 1, logo = null, media = null }) {
-  const Q = compile(story, timing, settings), { o, L, short, seed, duration } = Q, S = makeStage({ env, lib, look: Q.look, format: short ? 'short' : 'long', k, seed, lang: Q.lang });
+  const Q = compile(story, timing, settings), { o, L, short, seed, duration } = Q, S = makeStage({ env, lib, look: Q.look, format: short ? 'short' : 'long', k, seed, lang: Q.lang }); S.duration = duration;
   const cap = { ...o.captions }; if (!cap.style || cap.style === 'auto') cap.style = L.captions; const captions = makeCaptions(S, Q.words, cap, Q.scenes.map((q) => q.F.emphasis)), mark = makeWatermark(S, o.watermark, logo), P = clamp(Number(o.intensity ?? 1), 0, 2), overlays = makeOverlays(S, o.overlays === 'auto' ? L.overlays : o.overlays || [], P), gradeId = o.grade === 'auto' ? L.grade : o.grade;
   for (const q of Q.scenes) q.F.logo = logo; const ready = new Map(), backs = new Map(); let A = null, B = null;
   const backdropOf = (q) => { if (FULL.has(q.type)) return null; const key = q.F.place ? `p-${q.F.place}` : `a-${hash(`${seed}|${q.i}`) % (Q.look === 'pop' ? 5 : 2)}`; let b = backs.get(key); if (b) { backs.delete(key); backs.set(key, b); return b; } b = makeBackdrop(S, q.F.place, key); backs.set(key, b); if (backs.size > 4) { const old = backs.keys().next().value; backs.delete(old); S.forget(`bd|${old}|`); } return b; };

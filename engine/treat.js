@@ -1,4 +1,4 @@
-// One illustration library, twelve art styles. Each look re-renders the same object in its own medium: cut paper, chalk,
+// One illustration library, one art style per look. Each look re-renders the same object in its own medium: cut paper, chalk,
 // blueprint ink, neon tube, gold, two-colour print... Done once per object, then drawn as a plain sprite.
 import { clamp, lerp, rgb, noise2, TAU } from './core.js';
 

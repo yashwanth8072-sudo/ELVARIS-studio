@@ -41,13 +41,13 @@ The studio opens on the dashboard: what needs your yes, what is being made, toda
 
 ## What you can set
 - Length: Shorts 12 seconds to 3 minutes, long videos 90 seconds to 25 minutes
-- 12 looks, 14 caption styles, 30 kinds of pictures, transitions, camera, overlays and colour grades
+- 13 looks, 14 caption styles, 30 kinds of pictures, transitions, camera, overlays and colour grades
 - 7 watermark styles per channel, with name or logo, position, movement and strength
 - Voices in English, Hindi, Spanish, French, Italian and Portuguese; 11 kinds of music or your own; your own pictures and clips
 - Shorts and long videos per day for each channel, with weekdays, start time and a topic list
 
 ## Styles are skills
-16 styles are built in. Add your own under **Styles**: describe it, paste a script to learn from, bring a `SKILL.md` or zip, or write one page of instructions. They live in `ELVARIS/My Skills`.
+17 styles are built in. Add your own under **Styles**: describe it, paste a script to learn from, bring a `SKILL.md` or zip, or write one page of instructions. They live in `ELVARIS/My Skills`.
 
 ## Daily plan
 The plan works while the studio is open. Turn on *Start quietly with the computer* in Settings if it should run by itself. If the computer was off, it catches up the same day.
