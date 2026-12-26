@@ -2,6 +2,7 @@
 // draw(c, S, r, t): centred on 0,0 with radius r, t in seconds. They use the colours of the current look.
 import { TAU, clamp, lerp, mix, alpha, rgb, rng, noise2, fbm, wob, rr, circle, poly, smooth } from './core.js';
 import { decodeTopo, orthoPath } from './geo.js';
+import { CAST } from './cast.js';
 
 /** white/black keylines so round live objects match the cut-out and sticker looks */
 function rim(c, S, r) { const o = S.L.object; if (o.outline2) { circle(c, 0, 0, r * (1 + o.outline2.r * 2)); c.fillStyle = o.outline2.color; c.fill(); } if (o.outline) { circle(c, 0, 0, r * (1 + o.outline.r * 2)); c.fillStyle = o.outline.color; c.fill(); } if (S.L.id === 'retro') { circle(c, 0, 0, r * 1.035); c.fillStyle = S.L.key; c.fill(); } }
@@ -17,6 +18,7 @@ const ramp = (stops, v) => { v = clamp(v) * (stops.length - 1); const i = Math.m
 const ringed = world('ringed', (x, y, v) => ramp(['#8d6a45', '#e6c58e', '#c79a5f', '#f3deb0', '#b98a55'], fbm(3, v * 11, 4, 3) * 0.9 + noise2(x, y + v * 30, 6) * 0.1));
 
 export const SPECIALS = {
+  ...CAST,
   'black hole': { k: 1, draw(c, S, r, t) {
     const L = S.L, h = r * 0.36, hot = L.lineArt ? [L.ink, L.accent2, L.accent] : L.id === 'noir' ? ['#ffffff', '#c9d2da', '#5d6872'] : ['#fff6dc', '#ffb54a', '#d8421c'], v = L.lineArt ? 0.6 : 1;
     if (!L.lineArt) { S.glow(c, 0, 0, r * 1.35, hot[1], 0.4); S.glow(c, 0, 0, r * 0.75, hot[0], 0.35); }

@@ -40,6 +40,7 @@ export function resolve(options, skill, { recent = [], seed = 1 } = {}) {
   const o = { ...options, captions: { ...options.captions } }, S = skill || {}; if (o.look === 'auto') { const pool = S.looks?.length ? S.looks : S.look ? [S.look] : ['aurora', 'daylight', 'retro', 'cosmos'], fresh = pool.filter((l) => !recent.slice(0, pool.length - 1).includes(l)), from = fresh.length ? fresh : pool; o.look = from[seed % from.length]; }
   const matches = (S.looks || []).includes(o.look); if (o.captions.style === 'auto') o.captions.style = (matches && S.captions) || LOOKS[o.look].captions; if (!o.captions.on) o.captions.style = 'none';
   if (o.music === 'auto') o.music = S.music || LOOKS[o.look].music; const lang = { en: ['en-us', 'en-gb'] }[o.lang] || [o.lang]; if (o.voice === 'auto' || !lang.includes(voiceLang(o.voice))) o.voice = S.voice && lang.includes(voiceLang(S.voice)) ? S.voice : VOICES.find((v) => lang.includes(v.lang) && v.top)?.id || 'am_michael';
+  o.sfxVol *= S.effects ?? 1;   // a quiet style keeps the owner's volume slider, only lower
   o.pace = (S.pace || 1) * o.speed; return o;
 }
 /** what the engine needs to draw, from resolved options */
