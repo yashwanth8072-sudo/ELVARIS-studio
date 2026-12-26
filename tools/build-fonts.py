@@ -26,6 +26,7 @@ JOBS = [
     ('PermanentMarker.ttf', 'EL Marker', None, 0, 'Apache-2.0'), ('JetBrainsVF.ttf', 'EL Mono', {'wght': 700}, 0, 'OFL'), ('JetBrainsVF.ttf', 'EL Mono Medium', {'wght': 500}, 0, 'OFL'),
     ('InstrumentSerif.ttf', 'EL Instrument', None, 0, 'OFL'), ('InstrumentSerifI.ttf', 'EL Instrument Italic', None, 0, 'OFL'),
     ('LoraVF.ttf', 'EL Lora', {'wght': 600}, 0, 'OFL'), ('RobotoSlabVF.ttf', 'EL Slab', {'wght': 800}, 0, 'Apache-2.0'), ('AlfaSlab.ttf', 'EL Alfa Slab', None, 0, 'OFL'),
+    ('InterVF.ttf', 'EL Inter', {'wght': 500}, 0, 'OFL'), ('InterVF.ttf', 'EL Inter Bold', {'wght': 700}, 0, 'OFL'),
 ]
 os.makedirs(OUT, exist_ok=True); man = []; total = 0
 for f, fam, pins, deva, lic in JOBS:

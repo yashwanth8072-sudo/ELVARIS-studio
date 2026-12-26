@@ -32,7 +32,7 @@ The studio opens on the dashboard: what needs your yes, what is being made, toda
 1. **New video**: write the topic, choose Short or long, the length and a style. The picture on the right shows your settings live.
 2. **Is this script OK?** Read it, change any line or picture, or ask for changes in your own words.
 3. **Is this preview OK?** Watch it with the real voice and sound.
-4. The finished video is saved on your Desktop in `ELVARIS Videos / channel / date title`, with the thumbnail, a captions file (.srt) and a text file with the title, description, 25 hashtags, tags, facts and sources.
+4. The finished video is saved on your Desktop in `ELVARIS Videos / channel / date title`, with the thumbnail, a captions file (.srt, when there is a voice) and a text file with the title, description, 25 hashtags, tags, facts and sources.
 
 **How much it asks** is your choice, for each video and for each channel's daily plan:
 - **Step by step** stops five times: script, voice, characters and pictures, frames, finished video. You can change things at every stop, go back to an earlier one, and only a yes at the end saves the video on your Desktop.
@@ -47,7 +47,9 @@ The studio opens on the dashboard: what needs your yes, what is being made, toda
 - Shorts and long videos per day for each channel, with weekdays, start time and a topic list
 
 ## Styles are skills
-17 styles are built in. Add your own under **Styles**: describe it, paste a script to learn from, bring a `SKILL.md` or zip, or write one page of instructions. They live in `ELVARIS/My Skills`.
+18 styles are built in. Add your own under **Styles**: describe it, paste a script to learn from, bring a `SKILL.md` or zip, or write one page of instructions. They live in `ELVARIS/My Skills`.
+
+**FactsGain** makes silent reading Shorts: 8 seconds, a moving clip on top, the whole story as still text below, music and no voice. In your own script, start a new line for each paragraph and put `**` around the words to colour. To change the yellow or the length, open the style, choose *Edit a copy*, or change `highlight` and `seconds` at the top of its `SKILL.md`. The channel's logo sits on the clip as a small round badge.
 
 ## Daily plan
 The plan works while the studio is open. Turn on *Start quietly with the computer* in Settings if it should run by itself. If the computer was off, it catches up the same day.

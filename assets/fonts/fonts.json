@@ -172,5 +172,17 @@
   "file": "ELAlfaSlab.ttf",
   "deva": false,
   "licence": "OFL"
+ },
+ {
+  "family": "EL Inter",
+  "file": "ELInter.ttf",
+  "deva": false,
+  "licence": "OFL"
+ },
+ {
+  "family": "EL Inter Bold",
+  "file": "ELInterBold.ttf",
+  "deva": false,
+  "licence": "OFL"
  }
 ]
