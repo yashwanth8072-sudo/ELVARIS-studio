@@ -16,7 +16,7 @@ elvaris:
 Open the machine and show the one clever idea inside.
 
 ## Opening
-Something the viewer did in the last hour, made strange: "Your phone just talked to a satellite 20,000 kilometres away. To find a pizza."
+Something the viewer did in the last hour, made strange: "Why would your phone need four satellites to find a pizza? They are 20,000 kilometres away."
 
 ## Build
 - What it does, the problem that should make it impossible, the trick that solves it.

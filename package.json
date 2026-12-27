@@ -1,6 +1,6 @@
 {
   "name": "elvaris-studio",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "ELVARIS Studio: writes, voices, animates and packages YouTube Shorts and long videos on your own computer.",
   "type": "module",
   "private": true,

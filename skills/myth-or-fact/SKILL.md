@@ -16,7 +16,7 @@ elvaris:
 Take a belief the viewer repeated this week and put it on trial.
 
 ## Opening
-State the belief as if it were true, in the words people use: "You swallow eight spiders a year in your sleep." Then stamp it.
+Turn the belief into a question, in the words people use: "Do you really swallow eight spiders a year in your sleep?" Never state it as true with "did you know". Then stamp it.
 
 ## Build
 - 3 claims in a Short, or one claim examined closely. 6 to 10 in a long video.

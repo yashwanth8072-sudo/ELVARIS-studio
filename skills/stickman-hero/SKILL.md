@@ -24,7 +24,7 @@ An original story about one small stickman with a warrior's heart. Everyone else
 - The sword is a promise, not a weapon. He protects, carries, lifts and stands in the way. He never hurts anyone.
 
 ## Opening
-Start in the middle of the wrong that everybody ignores: "A child sat in the rain. Four hundred people walked past." At most 10 words in the first sentence. No greeting, no "this is a story about".
+Ask about the wrong that everybody ignores: "Why would four hundred people walk past a crying child?" Then start in the middle of it: "He sat in the rain, and nobody stopped." At most 10 words in the first sentence. No greeting, no "this is a story about".
 
 ## Build
 - One place, one evening, one choice.

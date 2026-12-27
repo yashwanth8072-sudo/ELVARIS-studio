@@ -16,7 +16,7 @@ elvaris:
 Take the viewer somewhere no one has been, and make them feel the distance.
 
 ## Opening
-Put them there: "You are standing on Titan. It is raining, and the rain is falling in slow motion." The strange thing first, the name of the place second.
+Put them there with a question: "What will you see when it rains on Titan? The rain is falling in slow motion." The strange thing first, the explanation of the place second.
 
 ## Build
 - Travel: outward, downward, or back in time. Say how far or how long at each stop.

@@ -16,7 +16,7 @@ elvaris:
 Solve one problem so clearly that the viewer can do it once the video ends.
 
 ## Opening
-The problem at its worst moment, then the promise: "Your phone is in the water. You have about a minute, and rice is not the answer."
+Put the problem at its worst moment into the hook, then promise: "What will you do when your phone falls in water? You have about a minute, and rice is not the answer." "This is how…" works when the result is the surprise.
 
 ## Build
 - 3 to 5 steps, in the order they are done. Each starts with a verb.
