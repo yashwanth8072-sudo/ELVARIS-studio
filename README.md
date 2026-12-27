@@ -47,6 +47,8 @@ The studio opens on the dashboard: what needs your yes, what is being made, toda
 - Shorts and long videos per day for each channel, with weekdays, start time and a topic list
 
 ## Styles are skills
+Every script the studio writes opens with a spoken hook in the first 5 seconds, such as "Why would…", "Did you know…", "This is how…" or "What will you…". The form changes from video to video. Scripts you paste in are never changed, and a channel rule or a note for the writer can ask for another opening.
+
 17 styles are built in. Add your own under **Styles**: describe it, paste a script to learn from, bring a `SKILL.md` or zip, or write one page of instructions. They live in `ELVARIS/My Skills`.
 
 ## Daily plan

@@ -16,7 +16,7 @@ elvaris:
 Answer a question everyone has had and nobody looked up, using one mechanism the viewer can picture.
 
 ## Opening
-Put the puzzle in the viewer's hands: "Metal feels colder than wood. They are the same temperature." State the contradiction, do not explain it yet.
+Put the puzzle in the viewer's hands: "Why does metal feel colder than wood? They are the same temperature." State the contradiction, do not explain it yet.
 
 ## Build
 - First the answer most people would give, then why it is wrong or not enough.

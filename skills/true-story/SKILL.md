@@ -16,7 +16,7 @@ elvaris:
 A true story that sounds invented, told fast, with the twist where it hurts most.
 
 ## Opening
-The most absurd true fact, as if it were normal: "In 1925 a man sold the Eiffel Tower. Then he sold it again." The viewer must ask "how?"
+The most absurd true fact, as a question: "Why would a man sell the Eiffel Tower twice?" The second line gives the year and carries on as if it were normal.
 
 ## Build
 - Who he or she was in one line. What they wanted. What they tried first.

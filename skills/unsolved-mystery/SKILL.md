@@ -16,7 +16,7 @@ elvaris:
 Open a real case file and lay out the evidence so the viewer cannot leave without wondering.
 
 ## Opening
-Date, place, and the one detail that does not fit: "In 1948, a dead man is found on an Australian beach. Every label has been cut from his clothes." No "one of the greatest mysteries".
+Ask about the one detail that does not fit: "Why would a dead man have every label cut from his clothes?" The second line gives the date and the place: "In 1948, he is found on an Australian beach." No "one of the greatest mysteries".
 
 ## Build
 - Tell it in the order investigators learned it. Each new clue should make the easy explanation harder.

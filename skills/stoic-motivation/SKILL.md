@@ -17,7 +17,7 @@ elvaris:
 Say one true thing slowly enough that it is heard.
 
 ## Opening
-A sentence that disagrees with the viewer: "You are not tired. You are undecided." Under ten words. No greeting, no "listen".
+A question that disagrees with the viewer: "Why can't you start? You are not tired. You are undecided." Under ten words. No greeting, no "listen".
 
 ## Build
 - One idea for the whole video. Turn it over: the excuse, the cost, the choice.

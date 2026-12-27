@@ -16,7 +16,7 @@ elvaris:
 Every price is a decision somebody made. Find out who, and why.
 
 ## Opening
-A price or a sum that makes no sense: "This company loses money on every hot dog. That is the plan." Give the number in the first line.
+A price or a sum that makes no sense: "Why would a company lose money on every hot dog? Because that is the plan." If there is a striking number, it is in the first or second line.
 
 ## Build
 - Set up the obvious explanation, then follow the money one step further.
