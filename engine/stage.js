@@ -28,9 +28,9 @@ export function makeStage({ env, lib, look = 'aurora', format = 'short', k = 1, 
   // ── illustrations ────────────────────────────────────────────────────────────────────────────────────────────────
   /** make sure an object is ready to draw at `size` design units; returns a handle for S.obj */
   S.need = async (query, size = 500) => {
-    let f = typeof query === 'object' && query ? query : lib.find(query); if (!f) return null; if (L.solid && f.name) { const s = solidOf(f.name); if (s) f = { special: s }; }
+    let f = typeof query === 'object' && query ? query : lib.find(query); if (!f) return null; if (L.solid) { const s = solidOf(f.name || f.special); if (s) f = { special: s }; }
     if (f.special) { const sp = SPECIALS[f.special]; if (sp.prepare) { const key = 'prep' + f.special; if (!cache.has(key)) cache.set(key, await sp.prepare(S)); } if (sp.solid && !cache.has('warm' + f.special)) { cache.set('warm' + f.special, 1); sp.draw(env.createCanvas(8, 8).getContext('2d'), S, 24, 0); }   // models are built here, not in the middle of a shot
-      return { special: f.special, k: sp.k || 1, still: sp.person || sp.bust ? 1 : 0, person: sp.person, bust: sp.bust, solid: sp.solid }; }
+      return { special: f.special, k: sp.k || 1, still: sp.person || sp.bust || sp.floor ? 1 : 0, person: sp.person, bust: sp.bust, floor: sp.floor, solid: sp.solid }; }
     const px = Math.min(1000, size * k), n = BUCKET.find((b) => b >= px * 0.92) || 1000, key = `obj|${f.name}|${n}`; let sp = cache.get(key);
     if (!sp) { const base = await env.loadObject(f.name, n); if (!base) return null; sp = treat(env.createCanvas, base, n, L); cache.set(key, sp); }
     return { name: f.name, sp };

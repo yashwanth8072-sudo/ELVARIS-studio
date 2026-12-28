@@ -8,12 +8,13 @@ import { makeCaptions } from './captions.js';
 import { makeWatermark } from './watermark.js';
 import { makeOverlays, grade, transition, T_LEN, TRANSITIONS, progressBar, cameraAt } from './effects.js';
 import { LOOKS } from './looks.js';
+import { PEOPLE } from './solid/index.js';
 import { WORDS } from './i18n.js';
 import { EVENTS, motionOf } from './actors.js';
 
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\p{M}]/gu, '');
 const LATE = new Set(['stat', 'people', 'verdict']);          // their number or stamp should wait for the voice
-const STANDING = /^3d (man|woman|x ?ray body|skeleton)/;     // 3D people are already there when a shot begins
+const STANDING = new RegExp(`^3d (${PEOPLE.join('|')}|x ?ray body|skeleton)`);     // 3D people are already there when a shot begins
 const FULL = new Set(['versus', 'map']);                      // these paint the whole frame themselves
 /** full-width layouts may only be enlarged a little, or their edges leave the frame */
 const ZOOM = { map: 1.03, swarm: 1.04, versus: 1.03, chapter: 1.04, cta: 1.03, bars: 1.035, line: 1.035, list: 1.035, timeline: 1.035, board: 1.03, share: 1.04, people: 1.04, term: 1.035, verdict: 1.035, headline: 1.05, chat: 1.035, quote: 1.05, words: 1.04, scale: 1.02, depth: 1.03, stat: 1.05, setting: 1.05, orbit: 1.05, equation: 1.05, flow: 1.05, callouts: 1.05, rank: 1.05, footage: 1.04 };
