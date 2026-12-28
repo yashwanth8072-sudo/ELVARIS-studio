@@ -5,7 +5,7 @@ import { fontOf, width, fit, block } from './text.js';
 import { treat, sprite, softBlur } from './treat.js';
 import { LOOKS } from './looks.js';
 import { SPECIALS } from './specials.js';
-import { solidOf, EYE_LEVEL, TALL } from './solid/index.js';
+import { solidOf, EYE_LEVEL, TALL, DISTANCE } from './solid/index.js';
 
 export const SIZES = { short: [1080, 1920], long: [1920, 1080] };
 const BUCKET = [140, 240, 380, 560, 800, 1000];
@@ -36,7 +36,7 @@ export function makeStage({ env, lib, look = 'aurora', format = 'short', k = 1, 
     return { name: f.name, sp };
   };
   S.obj = (c, h, x, y, size, o = {}, t = 0) => {
-    if (!h || size <= 1 || o.a === 0) return;
+    if (!h || size <= 1 || o.a === 0) return; if (S.turn && !S.turn.still && (h.person || (h.floor && S.low))) [x, y, size] = S.around(x, y, size, h.person);
     if (h.special) { c.save(); c.globalAlpha *= clamp(o.a ?? 1); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale(o.sx ?? 1, o.sy ?? 1); SPECIALS[h.special].draw(c, S, (size / 2) * h.k, t); c.restore(); } else sprite(c, h.sp, x, y, size, o);
   };
   /** a contact shadow that sits an object on the ground */
@@ -44,6 +44,12 @@ export function makeStage({ env, lib, look = 'aurora', format = 'short', k = 1, 
 
   /** where feet belong for a person of this size, so that smaller people simply stand further back in the 3D places */
   S.feet = (z) => { const base = S.ground + 36, R = short ? 330 : 270; return base - EYE_LEVEL * TALL * (R - z / 2); };
+
+  /** when the camera circles the scene, whoever stands beside the middle moves across the picture and nearer or further away */
+  S.around = (x, y, z, person = 1) => {
+    const { yaw, eye } = S.turn, R = short ? 330 : 270, p = TALL * R, D = DISTANCE, base = S.ground + 36, s = person ? z / (2 * R) : 1, X = (x - W / 2) / (p * s), Z = D * (1 - 1 / s), C = Math.cos(yaw), q = Math.sin(yaw), s2 = D / Math.max(1, D - (X * q + Z * C)), z2 = (z * s2) / s, low = z * 0.47;
+    return [W / 2 + p * s2 * (X * C - Z * q), y + low - (base + p * EYE_LEVEL * (s - 1)) + (base + p * eye * (s2 - 1)) - z2 * 0.47, z2];
+  };
 
   // ── type ─────────────────────────────────────────────────────────────────────────────────────────────────────────
   S.fit = (text, o) => fit(mc, text, { family: S.head, ...o });

@@ -99,4 +99,4 @@ function animal(key, t, o) {
 }
 const wrap = (q) => (q.I ? { mesh: q } : q);
 /** name → { tall, at, parts(t), floor }: floor = it stands on the ground of a place */
-export const THINGS = Object.fromEntries(Object.entries(T).map(([name, [tall, mid, make, turn, tilt, sway, o = {}]]) => [name, { tall, at: [0, mid], floor: o.air ? 0 : 1, parts(t) { const m = chain(move(0, mid, 0), rx(tilt), rz(o.roll || 0), ry(turn + S1(t, 0.8, sway)), move(0, -mid, 0)); return make(t).map(wrap).map((q) => (q.bones ? { ...q, bones: q.bones.map((b) => chain(m, b)) } : { ...q, m: q.m ? chain(m, q.m) : m })); } }]));
+export const THINGS = Object.fromEntries(Object.entries(T).map(([name, [tall, mid, make, turn, tilt, sway, o = {}]]) => [name, { tall, at: [0, mid], floor: o.air ? 0 : 1, plain: (t) => make(t).map(wrap), parts(t) { const m = chain(move(0, mid, 0), rx(tilt), rz(o.roll || 0), ry(turn + S1(t, 0.8, sway)), move(0, -mid, 0)); return make(t).map(wrap).map((q) => (q.bones ? { ...q, bones: q.bones.map((b) => chain(m, b)) } : { ...q, m: q.m ? chain(m, q.m) : m })); } }]));
