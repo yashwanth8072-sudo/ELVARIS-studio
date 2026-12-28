@@ -2,7 +2,10 @@
 // The same code runs in the browser (live preview) and in Node (final render), so what you approve is what you get.
 import { clamp, lerp, seg, E, hash, rng, wob } from './core.js';
 import { makeStage, SIZES } from './stage.js';
-import { makeBackdrop, placeName } from './backdrops.js';
+import { makeBackdrop, placeName, placeTones } from './backdrops.js';
+import { makeWorld, worldOf } from './world/index.js';
+import { PLAYED, isPlayed } from './world/scenes.js';
+import { drift } from './world/shots.js';
 import { SCENES } from './scenes/index.js';
 import { makeCaptions } from './captions.js';
 import { makeWatermark } from './watermark.js';
@@ -40,10 +43,12 @@ export function sceneTimes(scenes, words, duration) {
 /** all sound cues and cuts, without drawing anything (used by the sound mixer) */
 export function compile(story, timing, settings = {}) {
   const o = { ...DEFAULTS, ...settings }, look = LOOKS[story.look] ? story.look : 'aurora', L = LOOKS[look], short = story.format !== 'long', seed = story.seed || 1, words = timing.words, duration = timing.duration, span = sceneTimes(story.scenes, words, duration), lang = WORDS[story.lang] ? story.lang : 'en';
-  const pool = o.transition === 'mix' ? Object.keys(TRANSITIONS).filter((k) => !['auto', 'mix', 'cut'].includes(k)) : o.transition === 'auto' ? L.transitions : [TRANSITIONS[o.transition] ? o.transition : 'cut']; let prev = '', steps = 0;
+  const pool = o.transition === 'mix' ? Object.keys(TRANSITIONS).filter((k) => !['auto', 'mix', 'cut'].includes(k)) : o.transition === 'auto' ? L.transitions : [TRANSITIONS[o.transition] ? o.transition : 'cut']; let prev = '', steps = 0, stood = '';
   const scenes = story.scenes.map((sc, i) => {
     const { s, e } = span[i], d = Math.max(0.3, e - s), v = sc.visual || {}, type = SCENES[v.type] ? v.type : 'hero', rel = words.filter((w) => w.part === i).map((w) => ({ w: w.w, s: Math.max(0, w.s - s), e: w.e - s })), items = (v.items || []).filter(Boolean).slice(0, 12), q = rng(hash(`${seed}|tr|${i}`));
     const T = items.length ? itemTimes(items, rel, d, type) : [], F = { v, d, key: `${i}`, i, type, say: sc.say || '', words: rel, items: items.map((I, j) => { if (L.solid && j && !LATE.has(type) && STANDING.test(I.icon || '')) T[j] = -0.3; const motion = motionOf(I.motion), ev = EVENTS.has(motion); return { ...I, motion: motion || undefined, t: (i === 0 || L.solid) && j === 0 && !LATE.has(type) ? -0.35 : ev ? (j ? Math.min(T[j], 0.5 + j * 0.15) : 0.05) : T[j], act: ev ? clamp(I.at ? T[j] + 0.12 : d * 0.6, 0.9, Math.max(0.9, d - 0.55)) : undefined }; }), place: FULL.has(type) ? '' : placeName(v.place) || '', look, plate: 0, channel: story.channel || '', t: WORDS[lang], emphasis: sc.emphasis || [] };
+    // a look with a 3D world plays every scene in it; a scene without a place stays where the last one was
+    if (L.world && type !== 'map') { const here = placeName(v.place); F.world = worldOf(here, stood); stood = here || stood; }
     F.plate = !!F.place || !!L.busy; F.stamp = type === 'verdict' ? clamp(items[0]?.at ? T[0] : d * 0.5, 0.5, Math.max(0.55, d - 0.6)) : 0;
     let tr = 'cut'; if (i) { const c = pool.filter((k) => k !== prev || pool.length === 1); tr = c[Math.floor(q() * c.length)] || 'cut'; if (d < 1 || span[i - 1].e - span[i - 1].s < 0.9) tr = 'cut'; if (type === 'chapter' && o.transition === 'auto') tr = look === 'parchment' ? 'page' : look === 'noir' ? 'flash' : 'zoom'; prev = tr; }
     // long scenes get a change of framing at a phrase break, so the picture never sits still for long
@@ -63,17 +68,23 @@ export async function makeFilm({ env, lib, story, timing, settings = {}, k = 1, 
   const Q = compile(story, timing, settings), { o, L, short, seed, duration } = Q, S = makeStage({ env, lib, look: Q.look, format: short ? 'short' : 'long', k, seed, lang: Q.lang }); S.duration = duration;
   const cap = { ...o.captions }; if (!cap.style || cap.style === 'auto') cap.style = L.captions; const captions = makeCaptions(S, Q.words, cap, Q.scenes.map((q) => q.F.emphasis)), mark = makeWatermark(S, o.watermark, logo), P = clamp(Number(o.intensity ?? 1), 0, 2), overlays = makeOverlays(S, o.overlays === 'auto' ? L.overlays : o.overlays || [], P), gradeId = o.grade === 'auto' ? L.grade : o.grade;
   for (const q of Q.scenes) q.F.logo = logo; const ready = new Map(), backs = new Map(); let A = null, B = null;
+  const worlds = new Map(), worldFor = (name) => { if (!worlds.has(name)) worlds.set(name, makeWorld(S, name, placeTones(L, name))); return worlds.get(name); };
   const backdropOf = (q) => { if (FULL.has(q.type)) return null; const key = q.F.place ? `p-${q.F.place}` : `a-${hash(`${seed}|${q.i}`) % (Q.look === 'pop' ? 5 : 2)}`; let b = backs.get(key); if (b) { backs.delete(key); backs.set(key, b); return b; } b = makeBackdrop(S, q.F.place, key); backs.set(key, b); if (backs.size > 4) { const old = backs.keys().next().value; backs.delete(old); S.forget(`bd|${old}|`); } return b; };
-  const prepare = async (q) => { if (!ready.has(q.i)) { q.F.clip = media ? await media(q).catch(() => null) : null; ready.set(q.i, { D: await SCENES[q.type].prepare(S, q.F), back: q.F.clip ? null : backdropOf(q) }); } if (q.F.clip?.load) await q.F.clip.load(prepare.t - q.s); };
+  const prepare = async (q) => { if (!ready.has(q.i)) { q.F.clip = media ? await media(q).catch(() => null) : null; const world = q.F.world && !q.F.clip ? worldFor(q.F.world) : null, played = world && isPlayed(q.type) ? PLAYED[q.type] : null; ready.set(q.i, { world, played, D: await (played || SCENES[q.type]).prepare(S, q.F, { world, punches: q.punches }), back: q.F.clip || world ? null : backdropOf(q) }); } if (q.F.clip?.load) await q.F.clip.load(prepare.t - q.s); };
   const at = (t) => { let i = Q.scenes.findIndex((q) => t < q.e); return i < 0 ? Q.scenes.length - 1 : i; };
   const during = (t) => { const i = at(t), q = Q.scenes[i], n = Q.scenes[i + 1]; if (n && n.len && t >= n.s - n.len * 0.4) return { a: q, b: n, u: (t - (n.s - n.len * 0.4)) / n.len }; if (i && q.len && t < q.s + q.len * 0.6) return { a: Q.scenes[i - 1], b: q, u: (t - (q.s - q.len * 0.4)) / q.len }; return { a: q }; };
   const shakes = o.shake === false ? [] : Q.cues.filter((c) => ['impact', 'stamp', 'thud'].includes(c.k)).map((c) => c.t);
 
   function scene(c, q, time) {
     const t = clamp(time - q.s, 0, q.d + 1), r = ready.get(q.i); if (!r) return; const cam = cameraAt(o.camera, t, q.d, hash(`${seed}c${q.i}`), P); let z = cam.z, fx = 0; let side = 0; q.punches.forEach((p, j) => { if (t >= p) side = j + 1; }); if (side % 2) { z *= 1.11; fx = (hash(`${q.i}${side}`) % 3 - 1) * 26; } const lim = ZOOM[q.type] ?? (short ? 1.1 : 1.12); if (z > lim) { z = lim - 0.012 + (z - lim) * 0.1; } if (lim < 1.08) fx = 0; let sx = 0, sy = 0; for (const h of shakes) if (time > h && time < h + 0.35) { const a = 13 * P * (1 - (time - h) / 0.35) ** 2; sx += Math.sin(time * 91) * a; sy += Math.cos(time * 77) * a; }
+    if (r.world) {
+      const move = { mode: o.camera, power: P, seed: hash(`${seed}c${q.i}`) % 97 }; c.save(); c.translate(sx, sy);
+      if (r.played) { const v = r.played.view(S, q.F, r.D, t, r.world, move), cast = r.played.actors(S, q.F, r.D, t, r.world), cam3 = r.world.draw(c, time, v, cast, { focus: v.focus }); r.played.over(c, S, q.F, r.D, t, cam3, cast); c.restore(); return; }
+      r.world.draw(c, time, drift(S, r.world, t, q.i + seed, o.camera), [], { dim: q.type === 'cta' || q.type === 'chapter' ? 0.35 : 0.5 }); c.restore();
+    }
     const about = (zz, fn) => { c.save(); c.translate(S.W / 2 + sx + fx, S.box.cy + sy + cam.y * 9); if (cam.r) c.rotate(cam.r); c.scale(zz, zz); c.translate(-S.W / 2, -S.box.cy); if (q.near > 1) { const y = S.ground - (short ? 480 : 420); c.translate(S.W / 2, y + (short ? 60 : 20)); c.scale(q.near, q.near); c.translate(-S.W / 2, -y); } S.view = q.near; fn(); S.view = 1; c.restore(); };
     if (q.F.clip) { const im = q.F.clip.frame?.(t); if (im) about(1.02 + (z - 1) * 0.8, () => { const s = Math.max(S.W / im.width, S.H / im.height); c.drawImage(im, S.W / 2 - (im.width * s) / 2, S.H / 2 - (im.height * s) / 2, im.width * s, im.height * s); }); else { c.fillStyle = L.bg[0]; c.fillRect(0, 0, S.W, S.H); } c.fillStyle = S.dark ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.12)'; c.fillRect(0, 0, S.W, S.H); }
-    else if (r.back) about(1 + Math.max(0.012, (z - 1) * 0.7 + 0.012), () => r.back.draw(c, time, { x: cam.x, y: cam.y })); else { c.fillStyle = L.bg[0]; c.fillRect(0, 0, S.W, S.H); }
+    else if (r.world) { /* already there */ } else if (r.back) about(1 + Math.max(0.012, (z - 1) * 0.7 + 0.012), () => r.back.draw(c, time, { x: cam.x, y: cam.y })); else { c.fillStyle = L.bg[0]; c.fillRect(0, 0, S.W, S.H); }
     about(z, () => SCENES[q.type].draw(c, S, q.F, r.D, t));
   }
   const buffer = () => { const cv = env.createCanvas(Math.round(S.W * k), Math.round(S.H * k)), c = cv.getContext('2d'); return { cv, w: S.W, h: S.H, c }; };

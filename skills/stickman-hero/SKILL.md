@@ -1,6 +1,6 @@
 ---
 name: stickman-hero
-description: "Short emotional stories about one brave or kind act, told with a crowned stickman hero in a rainy blue city that turns to gold. Use for original stickman stories, never presented as real events."
+description: "Short emotional stories about one brave or kind act, told with flat stickman characters in a 3D rainy blue city that turns to gold, filmed by a moving camera. Use for original stickman stories, never presented as real events."
 elvaris:
   title: Stickman Hero
   formats: short, long
@@ -36,11 +36,14 @@ Ask about the wrong that everybody ignores: "Why would four hundred people walk 
 Few words. Sentences of 3 to 9 words, plain and spoken, past tense. Leave room for the picture: say what happened, never how to feel about it.
 
 ## Pictures
-- Build scenes from the stickman cast and hardly anything else: "stickman hero", "stickman hero walking", "stickman hero charging", "stickman hero victorious", "stickman hero helping", "stickman hero shielding", "stickman hero sheltering child", "stickman hero tired", "sad stickman", "happy stickman", "stickman crowd", "shadow stickman".
+- The place is a real 3D world. The cast and the objects are flat drawings that stand in it, and the camera moves around them by itself: it circles, rises, sinks, pushes in and cuts to a new angle in the middle of long lines. Never write camera instructions.
+- Build scenes from the stickman cast: "stickman hero", "stickman hero walking", "stickman hero charging", "stickman hero victorious", "stickman hero helping", "stickman hero shielding", "stickman hero sheltering child", "stickman hero tired", "sad stickman", "happy stickman", "stickman crowd", "shadow stickman".
 - Put the hero in at least half of the scenes, in a pose that fits the line, and never in the same pose twice in a row.
 - "sad stickman" is the one who needs help and becomes "happy stickman" at the end. "stickman crowd" is everyone who walks past. "shadow stickman" is fear, doubt or the bully.
+- Add one or two flat objects where the line names them, such as a lantern, umbrella, letter, bread or door. They stand on the ground next to the cast.
+- "stickman hero walking" and "stickman hero charging" alone in a "hero" scene really travel through the place while the camera runs beside him. Use this once or twice in every story.
 - Mostly "setting" with one to three of the cast and "hero" with one. "change" for sad to happy or tired to victorious, "versus" for hero against shadow, "words" for the question at the end. No charts, numbers, maps or lists.
-- "place" is "rainy street" unless the story happens somewhere else: castle, battlefield, bridge, school, mountains, storm.
+- "place" is "rainy street" unless the story happens somewhere else: city, village, market, castle, battlefield, harbour, forest, mountains, storm, school, hospital, prison. Avoid sky, space, underwater, digital and body: they are not part of the 3D world.
 - Motion "still" for people who stand or sit and "float" never, because their poses already move. No labels on people.
 
 ## Ending

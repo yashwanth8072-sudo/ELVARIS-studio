@@ -51,6 +51,8 @@ Every script the studio writes opens with a spoken hook in the first 5 seconds, 
 
 18 styles are built in. Add your own under **Styles**: describe it, paste a script to learn from, bring a `SKILL.md` or zip, or write one page of instructions. They live in `ELVARIS/My Skills`.
 
+**Stickman Hero** plays in a 3D world: the stickmen and objects stay flat drawings, but they stand in a street, castle, forest or room with real depth, and the camera moves around them and cuts between angles. *Camera* under the options sets how much: Still, Slow push, Handheld or Dynamic. The look *Storm and Gold* brings the same world to any other style.
+
 ## Daily plan
 The plan works while the studio is open. Turn on *Start quietly with the computer* in Settings if it should run by itself. If the computer was off, it catches up the same day.
 

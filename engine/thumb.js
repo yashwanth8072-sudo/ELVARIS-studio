@@ -1,7 +1,8 @@
 // Thumbnails: one big object, two to five words, the colours of the video's look.
 import { clamp, mix, alpha, hash, rng, rr, circle, inkOn } from './core.js';
 import { makeStage } from './stage.js';
-import { makeBackdrop, placeName } from './backdrops.js';
+import { makeBackdrop, placeName, placeTones } from './backdrops.js';
+import { makeWorld, worldOf } from './world/index.js';
 import { makeOverlays } from './effects.js';
 import { makeWatermark } from './watermark.js';
 
@@ -10,7 +11,8 @@ export const THUMB_LAYOUTS = ['side', 'under', 'spot', 'band'];
 export async function makeThumb({ env, lib, look, format = 'long', design, channel = '', k, seed = 1, lang = 'en', logo = null, mark = null }) {
   const S = makeStage({ env, lib, look, format, k: k ?? (format === 'long' ? 1280 / 1920 : 1), seed, lang }), { L, W, H, short } = S, cv = env.createCanvas(Math.round(W * S.k), Math.round(H * S.k)), c = cv.getContext('2d'); c.scale(S.k, S.k);
   const q = rng(hash(`${seed}thumb`)), layout = short ? 'under' : THUMB_LAYOUTS.includes(design.layout) && design.layout !== 'under' ? design.layout : ['side', 'spot', 'side', 'band'][Math.floor(q() * 4)], flip = q() < 0.35 && layout === 'side';
-  const back = makeBackdrop(S, placeName(design.place) || '', 'thumb'); back.draw(c, 2.4, { x: 0, y: 0 });
+  const place = placeName(design.place) || '', world = L.world ? worldOf(place) : '';
+  if (world) makeWorld(S, world, placeTones(L, world)).draw(c, 2.4, { eye: [1.6, 0.7, 6], target: [-0.8, 2, -4], f: short ? 1350 : 1250, cx: W / 2, cy: short ? 1000 : 600 }); else makeBackdrop(S, place, 'thumb').draw(c, 2.4, { x: 0, y: 0 });
   const words = String(design.words || '').trim(), hot = String(design.hot || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), main = await S.need(design.icon, short ? 860 : 900), side = design.icon2 ? await S.need(design.icon2, 420) : null;
   // the picture
   const P = short ? { x: W / 2, y: 1130, z: 860 } : layout === 'spot' ? { x: W * 0.725, y: H * 0.5, z: 760 } : layout === 'band' ? { x: W * 0.725, y: H * 0.45, z: 780 } : { x: flip ? W * 0.27 : W * 0.735, y: H * 0.53, z: 840 };
