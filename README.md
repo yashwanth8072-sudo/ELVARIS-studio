@@ -46,6 +46,15 @@ The studio opens on Home: what needs your yes, tips to get started, the styles a
 - Voices in English, Hindi, Spanish, French, Italian and Portuguese; 11 kinds of music or your own; your own pictures and clips
 - Shorts and long videos per day for each channel, with weekdays, start time and a topic list
 
+## The emotional voice
+An optional narrator, NeuTTS-2E, who sounds happy, sad, angry, surprised, fearful, disgusted or neutral. Every line of the script has a feeling. The writer chooses it, and you can change it under each line.
+
+1. Open **Settings, Emotional voice**. Sign in to Hugging Face (free) and accept the terms on the two pages linked there.
+2. Make a token with "Read" access, paste it and choose **Set up**. The token is used for this download only and is not saved.
+3. Choose Paul, Steven, Emily or Sophie as the voice of a video. Press play next to a name to hear it.
+
+It runs on the processor and never uses a graphics card. It needs Linux or Windows on an Intel or AMD processor and 6 GB of free disk space, and it speaks English only. Its sound carries an inaudible mark from the maker that says it was made by a computer. The other voices work as before and stay the standard. To remove it, delete `ELVARIS/models/emotion`.
+
 ## Styles are skills
 Every script the studio writes opens with a spoken hook in the first 5 seconds, such as "Why would…", "Did you know…", "This is how…" or "What will you…". The form changes from video to video. Scripts you paste in are never changed, and a channel rule or a note for the writer can ask for another opening.
 
@@ -57,7 +66,7 @@ The plan works while the studio is open. Turn on *Start quietly with the compute
 YouTube does not pay channels it judges to be mass-produced or repetitive. A few videos with your own angle are safer than many similar ones. Check the facts in the text file before you publish. The studio never uploads anything itself.
 
 ## Command line
-Windows: `%USERPROFILE%\ELVARIS\elvaris.cmd help`. Mac and Linux: `~/ELVARIS/elvaris help`.
+Windows: `%USERPROFILE%\ELVARIS\elvaris.cmd help`. Mac and Linux: `~/ELVARIS/elvaris help`. `setup --emotion` sets up the emotional voice.
 
     elvaris make "What if the Moon disappeared" --style what-if --auto
     elvaris plan --channel "My Channel" --shorts 3 --mode ask --on

@@ -4,6 +4,9 @@
 |---|---|---|
 | Fluent Emoji drawings (Microsoft) | MIT | `assets/objects` |
 | Kokoro-82M voice model (hexgrad; ONNX version by onnx-community), downloaded at setup | Apache-2.0 | `ELVARIS/models` |
+| NeuTTS-2E and the NeuCodec decoder (Neuphonic), the emotional voice, only when you set it up | Apache-2.0 as stated by the maker; the terms on the download pages apply | `ELVARIS/models/emotion` |
+| neutts, the maker's Python package, for its four speaker samples, only when you set the emotional voice up | NeuTTS Open License 1.1: free for commercial use below 1 million US dollars of yearly revenue | `ELVARIS/models/emotion` |
+| For the emotional voice, only when you set it up: xllamacpp (Apache-2.0) with llama.cpp (MIT), ONNX Runtime (MIT), PyTorch and torchaudio (BSD-3-Clause), Perth watermark (MIT), wav2vec 2.0 base 960h by Meta (MIT), uv (MIT or Apache-2.0) and the packages they need | see each package | `ELVARIS/models/emotion` |
 | misaki pronunciation dictionaries (hexgrad) | Apache-2.0 | `assets/lexicon` |
 | eSpeak NG, for words and languages outside the dictionaries, installed from npm | GPL-3.0 | `node_modules/espeak-ng` |
 | FFmpeg, installed through ffmpeg-static as a separate program | GPL-3.0 | `node_modules/ffmpeg-static` |

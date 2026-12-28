@@ -17,7 +17,7 @@ export async function ensureModel(kind = 'best', onProgress) { const m = MODELS[
 export const ensureVoiceFile = (id) => download(`${REPO}/voices/${id}.bin`, path.join(DIR, 'voices', id + '.bin'), { minBytes: 522240 });
 export async function ensureAll(kind, onProgress) {
   await ensureModel(kind, onProgress);
-  const list = [...VOICES]; await Promise.all(Array.from({ length: 6 }, async () => { while (list.length) await ensureVoiceFile(list.pop().id); }));
+  const list = VOICES.filter((v) => !v.emotion); await Promise.all(Array.from({ length: 6 }, async () => { while (list.length) await ensureVoiceFile(list.pop().id); }));
 }
 
 let session, sessionKind, vocab;

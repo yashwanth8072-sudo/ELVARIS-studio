@@ -12,7 +12,7 @@ import * as W from './writer/index.mjs';
 import { cleanScript, cleanMeta, cleanThumb } from './writer/index.mjs';
 import { STOP } from './writer/director.mjs';
 import { speak } from './voice/client.mjs';
-import { voicePace, parseVoice } from './voice/voices.mjs';
+import { voicePace, parseVoice, hasEmotion } from './voice/voices.mjs';
 import { prepareMedia, inside } from './media.mjs';
 import { renderVideo, inspect } from './render.mjs';
 import { deliver, fileTitle } from './deliver.mjs';
@@ -51,7 +51,7 @@ export class Studio extends EventEmitter {
   logo(job) { const c = this.channel(job), f = c.logo && path.join(DIRS.logos, c.logo); return f && fs.existsSync(f) ? f : null; }
   speed(job, R = this.final(job)) { return R.pace * (job.fit || 1); }
   file(job, name) { return path.join(Store.jobDir(job.id), name); }
-  voiceKey(job, script, R = this.final(job)) { return Store.hash([W.partsOf(script.scenes), R.voice, +this.speed(job, R).toFixed(3), Store.getSettings().voiceModel]); }
+  voiceKey(job, script, R = this.final(job)) { return Store.hash([hasEmotion(R.voice) ? W.feltParts(script.scenes) : W.partsOf(script.scenes), R.voice, +this.speed(job, R).toFixed(3), Store.getSettings().voiceModel]); }
   /** what the engine draws, with real word times once the narration exists */
   film(job, script = Store.loadScript(job.id)) { if (!script) return null; const R = this.final(job), t = Store.readJSON(this.file(job, 'timing.json')), real = !!t && t.key === this.voiceKey(job, script, R), timing = real ? { words: t.words, duration: t.duration } : estimate(W.partsOf(script.scenes), { rate: this.speed(job, R) / voicePace(R.voice, Store.getSettings().paces) }); return { story: { format: job.format, look: R.look, lang: R.lang, channel: this.channel(job).name, seed: job.seed, scenes: script.scenes }, timing, settings: filmSettings(R, this.mark(job)), logo: this.logo(job), media: real ? job.media || null : null, real }; }
   summary(j) { const r = j.result; return { id: j.id, title: j.title, topic: j.topic, status: j.status, stage: j.stage || null, mode: j.mode, at: j.at || '', origin: j.origin, planDay: j.planDay, channelId: j.channelId, channelName: j.channelName, format: j.format, seconds: j.options.seconds, duration: j.duration || 0, style: j.style, look: j.look || '', createdAt: j.createdAt, updatedAt: j.updatedAt, finishedAt: j.finishedAt || 0, error: j.error || null, wait: j.wait || null, busy: this.busy.get(j.id) || '', thumb: j.thumbAt || 0, madeAt: j.madeAt || 0, live: this.running.has(j.id), result: r ? { folder: r.folder, file: r.file, bytes: r.bytes, there: fs.existsSync(r.file) } : null }; }
@@ -129,7 +129,7 @@ export class Studio extends EventEmitter {
   }
   async voicing(job, signal) {
     const script = Store.loadScript(job.id), R = this.final(job), key = this.voiceKey(job, script, R), f = this.file(job, 'timing.json'), raw = this.file(job, 'voice.f32'), had = Store.readJSON(f); if (had?.key === key && fs.existsSync(raw)) return 'building';
-    const parts = W.partsOf(script.scenes), speed = this.speed(job, R), r = await speak({ parts, voice: R.voice, speed, model: Store.getSettings().voiceModel }, raw, { signal, onProgress: (p) => this.tell(job, 'Recording the voice', p?.stage === 'download' || p?.total ? 'Fetching the voice' : '', typeof p === 'number' ? p : p?.u ?? (p?.total ? p.done / p.total : 0)) }); Store.writeJSON(f, { key, words: r.words, duration: r.duration }); job.duration = r.duration;
+    const parts = W.partsOf(script.scenes), speed = this.speed(job, R), r = await speak({ parts: hasEmotion(R.voice) ? W.feltParts(script.scenes) : parts, voice: R.voice, speed, model: Store.getSettings().voiceModel }, raw, { signal, onProgress: (p) => this.tell(job, 'Recording the voice', p?.stage === 'download' || p?.total ? 'Fetching the voice' : p?.stage === 'load' ? 'Starting the emotional voice' : '', typeof p === 'number' ? p : p?.u ?? (p?.total ? p.done / p.total : 0)) }); Store.writeJSON(f, { key, words: r.words, duration: r.duration }); job.duration = r.duration;
     const voices = parseVoice(R.voice); if (voices.length === 1) { const cards = script.scenes.filter((s) => !s.say).length * W.CHAPTER_CARD, est = estimate(parts, { rate: speed }).duration - cards, real = (r.duration - cards) / est, s = Store.getSettings(), old = voicePace(R.voice, s.paces); if (est > 8 && real > 0.6 && real < 1.8) Store.saveSettings({ paces: { ...s.paces, [voices[0].id]: +(old * 0.6 + real * 0.4).toFixed(3) } }); }
     if (job.format === 'short' && r.duration > 179 && (job.fit || 1) < 1.25) { job.fit = Math.min(1.25, (job.fit || 1) * (r.duration / 174)); return this.voicing(job, signal); } return 'building';
   }
