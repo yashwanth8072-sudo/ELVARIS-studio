@@ -25,8 +25,8 @@ Scripts are written by Claude. The studio uses **Claude Code** with the Claude p
 
 Voices, pictures, music, captions and the video itself are made on your computer and cost nothing.
 
-## Dashboard
-The studio opens on the dashboard: what needs your yes, what is being made, today's plan per channel, the videos of the last 14 days and the latest activity.
+## Home
+The studio opens on Home: what needs your yes, tips to get started, the styles as covers, the topics you saved, today's plan per channel and the videos of the last 14 days. The bar on top starts a video from any page, your videos are listed on the left, and the bar at the bottom shows the video being made. Choose **Bright** or **Dark** under *Settings, Colours*.
 
 ## Make a video
 1. **New video**: write the topic, choose Short or long, the length and a style. The picture on the right shows your settings live.
