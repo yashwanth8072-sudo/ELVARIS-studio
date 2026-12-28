@@ -2,6 +2,7 @@
 import { h } from '../lib/dom.js';
 import { S, act, ask, draw, get, go, post, skill, upload } from '../lib/store.js';
 import { Btn, Drop, Field, Icon, Pic, Seg, Select, Text } from '../lib/controls.js';
+import { Cover } from '../lib/covers.js';
 import { begin } from './make.js';
 
 const blank = () => ({ title: '', description: '', body: '', formats: ['short', 'long'], look: '', captions: '', voice: '', music: '', icon: '' });
@@ -26,5 +27,5 @@ function One({ id, st }) {
 }
 export function Styles({ id }) {
   const st = S.styles; if (id === 'new') return New({ st }); if (id) return One({ id, st }); const list = [...S.data.skills].sort((a, b) => b.own - a.own || a.title.localeCompare(b.title));
-  return h('div', { class: 'page' }, h('header', { class: 'page-h' }, h('div', {}, h('h1', {}, 'Styles'), h('p', { class: 'lead' }, 'A style tells the writer how to think, open, build and end, and suggests a fitting look, voice and music.')), h(Btn, { kind: 'main', icon: 'plus', onclick: () => { st.form = null; go('styles/new'); } }, 'Add a style')), h('div', { class: 'skill-grid' }, list.map((s) => h('a', { key: s.id, href: `#/styles/${s.id}`, class: 'skill' }, Pic({ name: s.icon || 'clapper board', s: 44 }), h('div', {}, h('h3', {}, s.title, s.own && h('em', {}, 'Yours')), h('p', {}, s.description))))));
+  return h('div', { class: 'page' }, h('header', { class: 'page-h' }, h('div', {}, h('h1', {}, 'Styles'), h('p', { class: 'lead' }, 'A style tells the writer how to think, open, build and end, and suggests a fitting look, voice and music.')), h(Btn, { kind: 'main', icon: 'plus', onclick: () => { st.form = null; go('styles/new'); } }, 'Add a style')), h('div', { class: 'wall' }, list.map((s) => h('a', { key: s.id, href: `#/styles/${s.id}`, class: 'cov' }, Cover({ s }), h('p', { style: 'margin-top:0' }, s.own ? 'Yours. ' : '', s.description)))));
 }
