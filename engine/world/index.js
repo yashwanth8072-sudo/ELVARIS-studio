@@ -3,6 +3,7 @@
 import { TAU, clamp, seg, smooth, rng, hash, rgb } from '../core.js';
 import { makeCamera, makeBrush, blend, scale } from './space.js';
 import { WORLDS, makePlace } from './places.js';
+import { local } from '../cast.js';
 
 export const WORLD_NAMES = Object.keys(WORLDS);
 /** the place a scene plays in: its own, else the one before it; '' when that place only exists as a painted backdrop */
@@ -10,6 +11,12 @@ export const worldOf = (place, before) => { const p = place || before || 'rainy 
 /** night turns to gold in the last part of a film */
 const dawn = (S, t) => (S.duration ? smooth(seg(t, S.duration * 0.55, S.duration * 0.88)) : 0.25);
 
+/** which way a flat figure shows itself. face = the direction it looks in, way = the direction it walks in, both on the ground */
+export function turned(cam, x, z, { face = 0, way = null, thin = 0.42 } = {}) {
+  const dx = cam.eye[0] - x, dz = cam.eye[2] - z, l = Math.hypot(dx, dz) || 1, wide = (v) => clamp(Math.abs(v) * 6, thin, 1);
+  if (way) { const s = (cam.right[0] * way[0] + cam.right[2] * way[1]) / (Math.hypot(...way) || 1), to = (dx * way[0] + dz * way[1]) / l; return { flip: (s < 0 ? -1 : 1) * wide(s), back: thin > 0.5 && to < -0.75 }; }
+  const v = (Math.sin(face) * dx + Math.cos(face) * dz) / l; return { flip: wide(v), back: v < 0 };
+}
 /** tones: sky top, sky low, far, mid, near, light. actors: [{ x, z, r, draw(c, cam), shadow }] */
 export function makeWorld(S, name, tones) {
   const P = makePlace(name, tones.map((c) => rgb(c)), hash(`${S.seed}|${name}`)), { W, H } = S, q = rng(hash(`w${S.seed}${name}`)), fogged = blend(P.low, P.top, 0.35), line = scale(P.top, 0.28);
@@ -48,16 +55,17 @@ export function makeWorld(S, name, tones) {
     name, place: P, inside: P.inside, narrow: P.narrow,
     /** one frame. view = { eye, target, f, cx, cy }, focus = how far away the subject stands */
     draw(c, t, view, actors = [], { focus = 0, dim = 0 } = {}) {
-      const cam = makeCamera(view), B = makeBrush({ c, cam, S, t, light: P.light, fog: P.inside ? scale(P.near, 0.55) : fogged, density: P.density, warm: dawn(S, t) * (P.inside ? 0.6 : 0.8), line });
-      if (P.inside) { c.fillStyle = B.color(P.ground, 6); c.fillRect(-80, -80, W + 160, H + 160); } else { sky(B, t); for (const f of P.ring) f(B); } ground(B, t); reflect(B, actors);
+      const cam = makeCamera(view), live = P.locals.map((o) => { const [x, z] = o.at(t), v = turned(cam, x, z, { face: o.face, way: o.way, thin: 0.8 }); return { x, z, a: o.edge(t), draw(c, cm, p) { if (p[2] > 40 || p[0] < -1.5 * p[3] || p[0] > W + 1.5 * p[3]) return; c.save(); c.translate(p[0], p[1] - 0.471 * o.size * p[3]); c.scale(v.flip, 1); S.back = v.back; local(c, S, (o.size / 2) * p[3], t, o.i, o.pose, { wet: P.weather === 'rain' && !B.dry, dark: o.dark }); S.back = false; c.restore(); } }; }), B = makeBrush({ c, cam, S, t, light: P.light, fog: P.inside ? scale(P.near, 0.55) : fogged, density: P.density, warm: dawn(S, t) * (P.inside ? 0.6 : 0.8), line });
+      if (P.inside) { c.fillStyle = B.color(P.ground, 6); c.fillRect(-80, -80, W + 160, H + 160); } else { sky(B, t); for (const f of P.ring) f(B); } B.dry = B.warm > 0.6; ground(B, t); reflect(B, [...live.filter((a) => cam.distance(a.x, a.z) < 14 && (!focus || cam.view([a.x, 0, a.z])[2] > focus * 0.72)), ...actors]);
       c.save(); c.globalCompositeOperation = 'lighter'; for (const l of P.lamps) B.spot(l.x, l.z, l.r, '#ffb653', l.soft ? 0.22 : 0.34); c.restore();
       const far = (o) => (o.near ? o.near(cam) : cam.distance(o.x, o.z)); for (const [, o] of P.shell.map((o) => [far(o), o]).sort((a, b) => b[0] - a[0])) o.draw(B);
       for (const a of actors) if (a.shadow !== 0) B.spot(a.x, a.z, a.shadow || 0.62, '#01030c', 0.75 * (a.a ?? 1));
-      const things = [...P.props.map((o) => [cam.view([o.x, 0, o.z])[2], o, 0]), ...actors.map((o) => [cam.view([o.x, 0, o.z])[2], o, 1]), ...P.lamps.filter((l) => !l.soft).map((l) => [cam.view([l.x, 0, l.z])[2], l, 2])].filter(([d]) => d > -1.5).sort((a, b) => b[0] - a[0]);
+      for (const a of live) if (cam.distance(a.x, a.z) < 26) B.spot(a.x, a.z, 0.5, '#01030c', 0.6 * a.a);
+      const things = [...P.props.map((o) => [cam.view([o.x, 0, o.z])[2], o, 0]), ...actors.map((o) => [cam.view([o.x, 0, o.z])[2], o, 1]), ...live.map((o) => [cam.view([o.x, 0, o.z])[2], o, 3]), ...P.lamps.filter((l) => !l.soft).map((l) => [cam.view([l.x, 0, l.z])[2], l, 2])].filter(([d]) => d > -1.5).sort((a, b) => b[0] - a[0]);
       for (const [d, o, kind] of things) {
-        if (kind === 1) { const p = cam.point([o.x, 0, o.z]); if (p) o.draw(c, cam, p); continue; }
-        const clear = focus ? smooth(seg(d, focus * 0.35, focus * 0.72)) : smooth(seg(d, 0.8, 2)); if (clear <= 0.02) continue; c.globalAlpha = clear;   // nothing may stand between the camera and its subject
-        if (kind === 2) B.glow(o.x, o.y, o.z, o.r * 0.62, '#ffc56a', 0.75 * clear * (0.94 + 0.06 * Math.sin(t * 7 + o.z))); else o.draw(B); c.globalAlpha = 1;
+        if (kind === 1 && !o.extra) { const p = cam.point([o.x, 0, o.z]); if (p) o.draw(c, cam, p); continue; }
+        const clear = focus ? smooth(seg(d, focus * 0.5, focus * 0.8)) : smooth(seg(d, 0.8, 2)); if (clear <= 0.02) continue; c.globalAlpha = clear;   // nothing may stand between the camera and its subject
+        if (kind === 2) B.glow(o.x, o.y, o.z, o.r * 0.62, '#ffc56a', 0.75 * clear * (0.94 + 0.06 * Math.sin(t * 7 + o.z))); else if (kind === 3 || kind === 1) { const p = cam.point([o.x, 0, o.z]); c.globalAlpha = clear * (o.a ?? 1); if (p && p[2] > 0.8) o.draw(c, cam, p); } else o.draw(B); c.globalAlpha = 1;
       }
       for (const [x, y, r] of P.beams || []) { const a = cam.point([x, y, 0]), b = cam.point([x * 0.1, 0, 0]); if (!a || !b) continue; const g = c.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, 'rgba(255,226,160,.42)'); g.addColorStop(1, 'rgba(255,226,160,.03)'); c.fillStyle = g; c.beginPath(); c.moveTo(a[0] - 0.12 * a[3], a[1]); c.lineTo(a[0] + 0.12 * a[3], a[1]); c.lineTo(b[0] + r * 0.8 * b[3], b[1]); c.lineTo(b[0] - r * 0.8 * b[3], b[1]); c.fill(); }
       weather(B, t); if (dim > 0) { c.fillStyle = `rgba(5,9,24,${dim})`; c.fillRect(-80, -80, W + 160, H + 160); } return cam;

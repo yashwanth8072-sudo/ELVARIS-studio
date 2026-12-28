@@ -2,13 +2,14 @@
 // Units are metres: x to the right, y up, z towards the viewer. The action happens around (0, 0); a lane along z stays free.
 import { TAU, lerp, rng, noise2 } from '../core.js';
 import { box, windows, blend, scale } from './space.js';
+import { furnish } from './furnish.js';
 
 const hexa = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const col = (c) => (typeof c === 'string' ? hexa(c) : c);
 
 /** collects the parts of one place: a ground, flat patches on it, things that enclose the scene (shell) and things that stand in it (props) */
 class Place {
-  constructor(tones, seed) { this.tone = tones; [this.top, this.low, this.far, this.mid, this.near, this.light] = tones; this.q = rng(seed); this.ground = this.near; this.level = 0; this.ring = []; this.patches = []; this.shell = []; this.props = []; this.lamps = []; this.lane = true; this.density = 0.022; this.weather = ''; this.stars = 1; }
+  constructor(tones, seed) { this.tone = tones; [this.top, this.low, this.far, this.mid, this.near, this.light] = tones; this.q = rng(seed); this.ground = this.near; this.level = 0; this.ring = []; this.patches = []; this.shell = []; this.props = []; this.lamps = []; this.locals = []; this.front = []; this.lane = true; this.density = 0.022; this.weather = ''; this.stars = 1; }
   r(a, b) { return lerp(a, b, this.q()); }
   tint(c, k) { return blend(this.mid, col(c), k); }
   patch(x, z, w, d, c, y = 0) { this.patches.push({ points: [[x - w / 2, y, z + d / 2], [x + w / 2, y, z + d / 2], [x + w / 2, y, z - d / 2], [x - w / 2, y, z - d / 2]], c: col(c), y }); return this; }
@@ -45,7 +46,7 @@ class Place {
 /** houses on both sides of a road that runs into the distance in both directions */
 function street(P, { lo = 8, hi = 19, lit = 0.24, shops = 1, road = 1, lamps = 1, trees = 0, style = 'town', half = 7.6, sky = 1 } = {}) {
   P.ground = scale(P.near, 0.95); if (sky) P.skyline(105, 16, 44, blend(P.far, P.top, 0.35), 0.16);
-  if (road) { P.patch(0, -20, half * 2, 130, scale(P.mid, 0.92)).patch(0, -20, 7.2, 130, blend(P.near, P.mid, 0.38)); for (const s of [-1, 1]) P.patch(s * 3.72, -20, 0.24, 130, scale(P.far, 0.95)); for (let z = 34; z > -70; z -= 5) if (Math.abs(z + 9) > 3 && Math.abs(z + 39) > 3) P.patch(0, z, 0.16, 2.4, blend(P.light, P.near, 0.5)); P.spots(26, 34, blend(P.near, P.mid, 0.62), { big: 0.9 }).spots(12, 30, scale(P.near, 0.8), { big: 0.5 }); for (const z of [-9, -39]) for (let x = -3; x <= 3; x += 1) P.patch(x, z, 0.55, 2.8, blend(P.far, [200, 214, 240], 0.25)); for (const s of [-1, 1]) for (let z = 30; z > -50; z -= 3.2) P.patch(s * 5.7, z, 3.6, 0.05, scale(P.mid, 0.72)); }
+  if (road) { P.patch(0, -20, half * 2, 130, scale(P.mid, 0.92)).patch(0, -20, 7.2, 130, blend(P.near, P.mid, 0.38)); for (const s of [-1, 1]) P.patch(s * 3.72, -20, 0.24, 130, scale(P.far, 0.95)); for (let z = 34; z > -70; z -= 5) if (Math.abs(z + 9) > 3 && Math.abs(z + 39) > 3) P.patch(0, z, 0.16, 2.4, blend(P.light, P.near, 0.5)); P.spots(26, 34, blend(P.near, P.mid, 0.62), { big: 0.9 }).spots(12, 30, blend(P.near, P.mid, 0.5), { big: 0.5 }); for (const z of [-9, -39]) for (let x = -3; x <= 3; x += 1) P.patch(x, z, 0.55, 2.8, blend(P.far, [200, 214, 240], 0.25)); for (const s of [-1, 1]) for (let z = 30; z > -50; z -= 3.2) P.patch(s * 5.7, z, 3.6, 0.05, scale(P.mid, 0.72)); }
   const paints = [P.far, P.mid, blend(P.far, P.mid, 0.5), P.tint('#9a6a5a', 0.22), P.tint('#5f7f9a', 0.3)];
   for (const s of [-1, 1]) for (let z = 40; z > -84;) { const w = P.r(6, 10.5), h = P.r(lo, hi), d = 9, x = s * (half + d / 2), front = s > 0 ? 3 : 1, pick = paints[Math.floor(P.q() * paints.length)], seed = Math.floor(P.q() * 99), awn = [[190, 52, 62], [58, 104, 190], [214, 150, 58], [52, 134, 120]][Math.floor(P.q() * 4)], on = P.q() < 0.6, rows = windows({ lit, seed, dark: scale(P.near, 0.55).map((v) => v * 0.8), glow: P.light, sill: 1 });
     P.wall(x, z - w / 2, d, w - (style === 'village' ? 1.6 : 0), h, pick, { top: scale(pick, 0.8), deco: (F) => {
@@ -77,7 +78,7 @@ function room(P, { wall = P.far, floor = P.near, w = 13, front = 9, back = -5, h
   P.pane = pane; P.deco = [(B, d) => { base(at(0), -X, X)(B, d); }]; if (glass) P.deco.push(pane(at(0), glass > 1 ? -5 : 1.5, 1.05, 1.5, 1.5)); if (glass > 1) P.deco.push(pane(at(0), -2, 1.05, 1.5, 1.5), pane(at(0), 2.6, 1.05, 1.5, 1.5));
   face([[-X, 0, back], [X, 0, back], [X, high, back], [-X, high, back]], 0.95, (B, d) => { for (const f of P.deco) f(B, d); }); P.left = []; P.right = [];
   for (const s of [-1, 1]) face([[s * X, 0, back], [s * X, 0, front], [s * X, high, front], [s * X, high, back]], s < 0 ? 0.78 : 0.68, (B, d) => { base(at(s), back, front)(B, d); if (side) for (const z of [-3, 1.5, 5]) pane(at(s), z, 1.05, 1.4, 1.5)(B, d); for (const f of s < 0 ? P.left : P.right) f(B, d); });
-  face([[-X, 0, front], [X, 0, front], [X, high, front], [-X, high, front]], 0.6); face([[-X, high, back], [X, high, back], [X, high, front], [-X, high, front]], 0.5);
+  P.behind = (u, v) => [-u, v, front - 0.01]; face([[-X, 0, front], [X, 0, front], [X, high, front], [-X, high, front]], 0.86, (B, d) => { base(P.behind, -X, X)(B, d); for (const f of P.front) f(B, d); }); face([[-X, high, back], [X, high, back], [X, high, front], [-X, high, front]], 0.5);
   if (lampAt) { P.lamps.push({ x: -1.6, y: high - 0.55, z: -1.8, r: 3.4 }, { x: 2.4, y: high - 0.55, z: 2, r: 3 }); for (const [x, z] of [[-1.6, -1.8], [2.4, 2]]) P.card(x, z, (c, d, C) => { c.strokeStyle = C([8, 12, 26]); c.lineWidth = 0.04; c.beginPath(); c.moveTo(0, high); c.lineTo(0, high - 0.4); c.stroke(); c.beginPath(); c.moveTo(-0.32, high - 0.62); c.lineTo(-0.1, high - 0.36); c.lineTo(0.1, high - 0.36); c.lineTo(0.32, high - 0.62); c.closePath(); c.fillStyle = C([255, 224, 158]); c.fill(); c.stroke(); }); }
 }
 const desk = (P, x, z, w = 1.7, c = '#8a5a3c') => { const t = P.tint(c, 0.5); P.block(x, z, w, 0.75, 0.08, t, { y: 0.72 }); for (const s of [-1, 1]) P.block(x + s * (w / 2 - 0.08), z, 0.1, 0.65, 0.72, scale(t, 0.75), { ink: 0.6 }); };
@@ -135,5 +136,5 @@ export const WORLDS = {
   prison(P) { room(P, { w: 11, glass: 0, side: 0, boards: 2, wall: P.tint('#7a7f8f', 0.4) }); P.deco.push((B, d) => P.pane(P.at(0), -0.6, 2.3, 1.2, 0.8)(B, d)); for (let i = 0; i < 34; i++) { const x = -5.4 + i * 0.33; if (Math.abs(x) > 1) P.card(x, -3.2, (c, d, C) => { c.fillStyle = C([8, 12, 26]); c.fillRect(-0.055, 0, 0.11, 3.7); c.fillStyle = C([120, 134, 166]); c.fillRect(-0.03, 0, 0.05, 3.7); }); } P.block(-4.2, -0.6, 1.4, 2.4, 0.5, [84, 92, 118]); },
   factory(P) { room(P, { w: 18, high: 7, front: 11, back: -9, glass: 0, wall: P.tint('#7a6a70', 0.4) }); P.deco.push((B, d) => { for (const u of [-7, -2.6, 1.8]) P.pane(P.at(0), u, 3, 3.6, 2.6)(B, d); }); for (const [x, z, w, h] of [[-6.6, -6, 3, 3], [6.6, -5.6, 3, 3.6], [-6.8, 0, 2.6, 2.2], [6.8, 1, 2.6, 2.6]]) P.block(x, z, w, 2.4, h, P.tint('#6f8a9a', 0.5), { deco: (F) => { if (F.w < 2) return; F.B.face(F.quad(0.4, h - 1, 0.9, 0.6), P.light, F.d * 0.4, { ink: 0.6 }); F.B.c.beginPath(); for (let i = 0; i < 4; i++) F.B.trace(F.quad(0.4, 0.4 + i * 0.25, F.w - 0.8, 0.09)); F.B.c.fillStyle = F.B.color([14, 20, 40], F.d); F.B.c.fill(); } }); crate(P, -4, -7, 1.2); crate(P, 4.2, -7.4, 1.4); },
 };
-export function makePlace(name, tones, seed) { const P = new Place(tones, seed); P.name = name; WORLDS[name](P); return P; }
+export function makePlace(name, tones, seed) { const P = new Place(tones, seed); P.name = name; WORLDS[name](P); furnish(P, name); return P; }
 

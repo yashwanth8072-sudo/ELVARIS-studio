@@ -6,6 +6,7 @@ import { makeBackdrop, placeName, placeTones } from './backdrops.js';
 import { makeWorld, worldOf } from './world/index.js';
 import { PLAYED, isPlayed } from './world/scenes.js';
 import { drift } from './world/shots.js';
+import { silent } from './silent.js';
 import { SCENES } from './scenes/index.js';
 import { makeCaptions } from './captions.js';
 import { makeWatermark } from './watermark.js';
@@ -21,7 +22,7 @@ const FULL = new Set(['versus', 'map']);                      // these paint the
 /** full-width layouts may only be enlarged a little, or their edges leave the frame */
 const ZOOM = { map: 1.03, swarm: 1.04, versus: 1.03, chapter: 1.04, cta: 1.03, bars: 1.035, line: 1.035, list: 1.035, timeline: 1.035, board: 1.03, share: 1.04, people: 1.04, term: 1.035, verdict: 1.035, headline: 1.05, chat: 1.035, quote: 1.05, words: 1.04, scale: 1.02, depth: 1.03, stat: 1.05, setting: 1.05, orbit: 1.05, equation: 1.05, flow: 1.05, callouts: 1.05, rank: 1.05, footage: 1.04 };
 const T_CUE = { flash: 'flash', zoom: 'whoosh', whip: 'whip', slide: 'whoosh', spin: 'whip', glitch: 'glitch', wipe: 'whoosh', iris: 'whoosh', page: 'paper', shutter: 'shutter', pixel: 'glitch', fade: '', cut: '' };
-export const DEFAULTS = { captions: { style: 'auto' }, watermark: { kind: 'none' }, overlays: 'auto', grade: 'auto', transition: 'auto', camera: 'slow', intensity: 1, progress: 'none', shake: true, punch: true };
+export const DEFAULTS = { captions: { style: 'auto' }, watermark: { kind: 'none' }, overlays: 'auto', grade: 'auto', transition: 'auto', camera: 'slow', intensity: 1, progress: 'none', shake: true, punch: true, text: true };
 
 /** when each item of a scene should appear: on its spoken word when it has one, otherwise spread through the scene */
 function itemTimes(items, words, d, type) {
@@ -42,9 +43,9 @@ export function sceneTimes(scenes, words, duration) {
 
 /** all sound cues and cuts, without drawing anything (used by the sound mixer) */
 export function compile(story, timing, settings = {}) {
-  const o = { ...DEFAULTS, ...settings }, look = LOOKS[story.look] ? story.look : 'aurora', L = LOOKS[look], short = story.format !== 'long', seed = story.seed || 1, words = timing.words, duration = timing.duration, span = sceneTimes(story.scenes, words, duration), lang = WORDS[story.lang] ? story.lang : 'en';
+  const o = { ...DEFAULTS, ...settings }, look = LOOKS[story.look] ? story.look : 'aurora', L = LOOKS[look], short = story.format !== 'long', seed = story.seed || 1, words = timing.words, duration = timing.duration, told = o.text === false ? silent(story.scenes, (place) => !!L.world && !!worldOf(place, '')) : story.scenes, span = sceneTimes(told, words, duration), lang = WORDS[story.lang] ? story.lang : 'en';
   const pool = o.transition === 'mix' ? Object.keys(TRANSITIONS).filter((k) => !['auto', 'mix', 'cut'].includes(k)) : o.transition === 'auto' ? L.transitions : [TRANSITIONS[o.transition] ? o.transition : 'cut']; let prev = '', steps = 0, stood = '';
-  const scenes = story.scenes.map((sc, i) => {
+  const scenes = told.map((sc, i) => {
     const { s, e } = span[i], d = Math.max(0.3, e - s), v = sc.visual || {}, type = SCENES[v.type] ? v.type : 'hero', rel = words.filter((w) => w.part === i).map((w) => ({ w: w.w, s: Math.max(0, w.s - s), e: w.e - s })), items = (v.items || []).filter(Boolean).slice(0, 12), q = rng(hash(`${seed}|tr|${i}`));
     const T = items.length ? itemTimes(items, rel, d, type) : [], F = { v, d, key: `${i}`, i, type, say: sc.say || '', words: rel, items: items.map((I, j) => { if (L.solid && j && !LATE.has(type) && STANDING.test(I.icon || '')) T[j] = -0.3; const motion = motionOf(I.motion), ev = EVENTS.has(motion); return { ...I, motion: motion || undefined, t: (i === 0 || L.solid) && j === 0 && !LATE.has(type) ? -0.35 : ev ? (j ? Math.min(T[j], 0.5 + j * 0.15) : 0.05) : T[j], act: ev ? clamp(I.at ? T[j] + 0.12 : d * 0.6, 0.9, Math.max(0.9, d - 0.55)) : undefined }; }), place: FULL.has(type) ? '' : placeName(v.place) || '', look, plate: 0, channel: story.channel || '', t: WORDS[lang], emphasis: sc.emphasis || [] };
     // a look with a 3D world plays every scene in it; a scene without a place stays where the last one was
@@ -65,8 +66,8 @@ export function compile(story, timing, settings = {}) {
 const overlap = (a, b) => { const A = String(a).split(/\s+/).map(norm).filter(Boolean), B = new Set(String(b || '').split(/\s+/).map(norm)); return A.length ? A.filter((w) => B.has(w)).length / A.length : 0; };
 
 export async function makeFilm({ env, lib, story, timing, settings = {}, k = 1, logo = null, media = null }) {
-  const Q = compile(story, timing, settings), { o, L, short, seed, duration } = Q, S = makeStage({ env, lib, look: Q.look, format: short ? 'short' : 'long', k, seed, lang: Q.lang }); S.duration = duration;
-  const cap = { ...o.captions }; if (!cap.style || cap.style === 'auto') cap.style = L.captions; const captions = makeCaptions(S, Q.words, cap, Q.scenes.map((q) => q.F.emphasis)), mark = makeWatermark(S, o.watermark, logo), P = clamp(Number(o.intensity ?? 1), 0, 2), overlays = makeOverlays(S, o.overlays === 'auto' ? L.overlays : o.overlays || [], P), gradeId = o.grade === 'auto' ? L.grade : o.grade;
+  const Q = compile(story, timing, settings), { o, L, short, seed, duration } = Q, S = makeStage({ env, lib, look: Q.look, format: short ? 'short' : 'long', k, seed, lang: Q.lang }); S.duration = duration; S.wordless = o.text === false;
+  const cap = { ...o.captions }; if (S.wordless) cap.style = 'none'; if (!cap.style || cap.style === 'auto') cap.style = L.captions; const captions = makeCaptions(S, Q.words, cap, Q.scenes.map((q) => q.F.emphasis)), mark = makeWatermark(S, o.watermark, logo), P = clamp(Number(o.intensity ?? 1), 0, 2), overlays = makeOverlays(S, o.overlays === 'auto' ? L.overlays : o.overlays || [], P), gradeId = o.grade === 'auto' ? L.grade : o.grade;
   for (const q of Q.scenes) q.F.logo = logo; const ready = new Map(), backs = new Map(); let A = null, B = null;
   const worlds = new Map(), worldFor = (name) => { if (!worlds.has(name)) worlds.set(name, makeWorld(S, name, placeTones(L, name))); return worlds.get(name); };
   const backdropOf = (q) => { if (FULL.has(q.type)) return null; const key = q.F.place ? `p-${q.F.place}` : `a-${hash(`${seed}|${q.i}`) % (Q.look === 'pop' ? 5 : 2)}`; let b = backs.get(key); if (b) { backs.delete(key); backs.set(key, b); return b; } b = makeBackdrop(S, q.F.place, key); backs.set(key, b); if (backs.size > 4) { const old = backs.keys().next().value; backs.delete(old); S.forget(`bd|${old}|`); } return b; };

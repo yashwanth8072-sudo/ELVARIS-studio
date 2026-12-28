@@ -5,7 +5,7 @@ elvaris:
   title: Stickman Hero
   formats: short, long
   look: storm
-  captions: punch
+  text: off
   voice: am_michael
   music: epic
   pace: 0.93
@@ -36,18 +36,20 @@ Ask about the wrong that everybody ignores: "Why would four hundred people walk 
 Few words. Sentences of 3 to 9 words, plain and spoken, past tense. Leave room for the picture: say what happened, never how to feel about it.
 
 ## Pictures
-- The place is a real 3D world. The cast and the objects are flat drawings that stand in it, and the camera moves around them by itself: it circles, rises, sinks, pushes in and cuts to a new angle in the middle of long lines. Never write camera instructions.
+- The place is a real 3D world. The cast and the objects are flat drawings that stand in it, and the camera moves around them by itself: it goes all the way around them, comes round from behind, rises, sinks and pushes in. Lines of 9 to 14 words give it time for a full turn. Never write camera instructions.
+- The places already have their own cars, animals, furniture and people going about their day, so only add what the story needs.
 - Build scenes from the stickman cast: "stickman hero", "stickman hero walking", "stickman hero charging", "stickman hero victorious", "stickman hero helping", "stickman hero shielding", "stickman hero sheltering child", "stickman hero tired", "sad stickman", "happy stickman", "stickman crowd", "shadow stickman".
 - Put the hero in at least half of the scenes, in a pose that fits the line, and never in the same pose twice in a row.
 - "sad stickman" is the one who needs help and becomes "happy stickman" at the end. "stickman crowd" is everyone who walks past. "shadow stickman" is fear, doubt or the bully.
 - Add one or two flat objects where the line names them, such as a lantern, umbrella, letter, bread or door. They stand on the ground next to the cast.
 - "stickman hero walking" and "stickman hero charging" alone in a "hero" scene really travel through the place while the camera runs beside him. Use this once or twice in every story.
-- Mostly "setting" with one to three of the cast and "hero" with one. "change" for sad to happy or tired to victorious, "versus" for hero against shadow, "words" for the question at the end. No charts, numbers, maps or lists.
+- Mostly "setting" with one to three of the cast and "hero" with one. "change" for sad to happy or tired to victorious, "versus" for hero against shadow. Use only these four kinds of scene.
+- Nothing is written on the screen in this style: no captions, titles, labels, numbers or big words. Leave "title", "text" and "label" empty, and let the cast act out every line. What the viewer must know has to be said by the voice or seen in the picture.
 - "place" is "rainy street" unless the story happens somewhere else: city, village, market, castle, battlefield, harbour, forest, mountains, storm, school, hospital, prison. Avoid sky, space, underwater, digital and body: they are not part of the 3D world.
-- Motion "still" for people who stand or sit and "float" never, because their poses already move. No labels on people.
+- Motion "still" for people who stand or sit and "float" never, because their poses already move.
 
 ## Ending
-End on a short question to the viewer, such as "Would you have stopped?", as a "words" scene. The title asks the same thing in other words.
+End on a short question to the viewer, such as "Would you have stopped?", with the hero standing still and looking at the viewer. The title of the video asks the same thing in other words.
 
 ## Avoid
 Blood, killing, real people, real tragedies, brands, religion and politics. No moral at the end, no "be kind" and no copying of other channels' characters or stories.
