@@ -5,6 +5,7 @@ import { fontOf, width, fit, block } from './text.js';
 import { treat, sprite, softBlur } from './treat.js';
 import { LOOKS } from './looks.js';
 import { SPECIALS } from './specials.js';
+import { solidOf, EYE_LEVEL, TALL } from './solid/index.js';
 
 export const SIZES = { short: [1080, 1920], long: [1920, 1080] };
 const BUCKET = [140, 240, 380, 560, 800, 1000];
@@ -27,8 +28,9 @@ export function makeStage({ env, lib, look = 'aurora', format = 'short', k = 1, 
   // ── illustrations ────────────────────────────────────────────────────────────────────────────────────────────────
   /** make sure an object is ready to draw at `size` design units; returns a handle for S.obj */
   S.need = async (query, size = 500) => {
-    const f = typeof query === 'object' && query ? query : lib.find(query); if (!f) return null;
-    if (f.special) { const sp = SPECIALS[f.special]; if (sp.prepare) { const key = 'prep' + f.special; if (!cache.has(key)) cache.set(key, await sp.prepare(S)); } return { special: f.special, k: sp.k || 1 }; }
+    let f = typeof query === 'object' && query ? query : lib.find(query); if (!f) return null; if (L.solid && f.name) { const s = solidOf(f.name); if (s) f = { special: s }; }
+    if (f.special) { const sp = SPECIALS[f.special]; if (sp.prepare) { const key = 'prep' + f.special; if (!cache.has(key)) cache.set(key, await sp.prepare(S)); } if (sp.solid && !cache.has('warm' + f.special)) { cache.set('warm' + f.special, 1); sp.draw(env.createCanvas(8, 8).getContext('2d'), S, 24, 0); }   // models are built here, not in the middle of a shot
+      return { special: f.special, k: sp.k || 1, still: sp.person || sp.bust ? 1 : 0, person: sp.person, bust: sp.bust, solid: sp.solid }; }
     const px = Math.min(1000, size * k), n = BUCKET.find((b) => b >= px * 0.92) || 1000, key = `obj|${f.name}|${n}`; let sp = cache.get(key);
     if (!sp) { const base = await env.loadObject(f.name, n); if (!base) return null; sp = treat(env.createCanvas, base, n, L); cache.set(key, sp); }
     return { name: f.name, sp };
@@ -39,6 +41,9 @@ export function makeStage({ env, lib, look = 'aurora', format = 'short', k = 1, 
   };
   /** a contact shadow that sits an object on the ground */
   S.contact = (c, x, y, w, a = 0.4) => { if (L.lineArt) return; c.save(); c.translate(x, y); c.scale(1, 0.16); S.glow(c, 0, 0, w * 0.62, S.dark ? '#000000' : mix(L.ink, '#000000', 0.3), a); c.restore(); };
+
+  /** where feet belong for a person of this size, so that smaller people simply stand further back in the 3D places */
+  S.feet = (z) => { const base = S.ground + 36, R = short ? 330 : 270; return base - EYE_LEVEL * TALL * (R - z / 2); };
 
   // ── type ─────────────────────────────────────────────────────────────────────────────────────────────────────────
   S.fit = (text, o) => fit(mc, text, { family: S.head, ...o });

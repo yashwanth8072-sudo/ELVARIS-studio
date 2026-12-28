@@ -14,7 +14,7 @@ const ENTER = {
 };
 const smoothstep = (u) => u * u * (3 - 2 * u);
 const CALM = ['pop', 'rise', 'fade', 'pop', 'zoom'], LIVELY = ['pop', 'drop', 'left', 'right', 'spin', 'stretch', 'rise'];
-export function pickEnter(S, key, { calm = false } = {}) { const L = calm || ['luxe', 'noir', 'cosmos', 'parchment'].includes(S.L.id) ? CALM : LIVELY; return L[Math.floor(S.rnd('enter' + key)() * L.length)]; }
+export function pickEnter(S, key, { calm = false } = {}) { if (S.L.solid) return 'fade'; const L = calm || ['luxe', 'noir', 'cosmos', 'parchment'].includes(S.L.id) ? CALM : LIVELY; return L[Math.floor(S.rnd('enter' + key)() * L.length)]; }
 
 /** what a thing does once it has arrived. u = seconds since arrival, d = seconds left on screen at arrival, z = size */
 const ACT = {
@@ -42,7 +42,8 @@ export const motionOf = (m) => { const k = String(m || '').toLowerCase().trim().
 
 /** draw an object with entrance, behaviour and optional exit; returns its current box centre */
 export function actor(c, S, h, x, y, size, t, { t0 = 0, len = 0.5, enter = 'pop', motion = 'float', end = 1e9, out = 0.25, d = 4, dim = 1, k = x * 0.01, ground = 0, rot = 0, flip = 1, act } = {}) {
-  if (!h || t < t0) return null; const u = clamp((t - t0) / len), e = u >= 1 ? {} : (ENTER[enter] || ENTER.pop)(u), late = Math.max(0, t - t0 - len * 0.7), m = (ACT[motion] || ACT.float)(late, Math.max(0.6, d - t0 - len), size, k), ease = clamp(late * 2.4);
+  if (!h || t < t0) return null; if (h.still) { if (motion === 'float' || motion === 'bounce' || motion === 'swing') motion = 'still'; }   // 3D people move by themselves
+  const u = clamp((t - t0) / len), e = u >= 1 ? {} : (ENTER[enter] || ENTER.pop)(u), late = Math.max(0, t - t0 - len * 0.7), m = (ACT[motion] || ACT.float)(late, Math.max(0.6, d - t0 - len), size, k); if (h.still && motion === 'walk') { m.dy = 0; m.rot = 0; } const ease = clamp(late * 2.4);
   const event = Math.max(0.45, (act ?? t0 + (d - t0) * 0.55) - t0 - len * 0.7);
   if (motion === 'vanish') { const v = clamp((late - event) / 0.5); if (v >= 1) return null; if (v > 0) { const q = E.in(v); burstLines(c, x, y, size * 0.5, size * 0.12, v, S.L.accent, 18, 8); S.glow(c, x, y, size * (0.7 - 0.5 * v), S.L.accent, 0.8 * (1 - v)); S.obj(c, h, x, y, size * (1 + 0.12 * Math.sin(v * 9)) * (1 - q), { rot: q * 2.6, a: 1 - q * 0.6 }, t); return [x, y]; } }
   if (motion === 'explode') { const at = event; if (late > at) { shatter(c, S, h, x, y, size, late - at); return [x, y]; } Object.assign(m, late > at - 0.45 ? ACT.shake(late, d, size * 1.4) : ACT.float(late, d, size, k)); }

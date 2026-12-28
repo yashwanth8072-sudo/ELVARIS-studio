@@ -1,6 +1,7 @@
 // Finds the right illustration for any word a script asks for: exact name, tag, synonym, or the closest thing we have.
 import { SPECIALS } from './specials.js';
 import { castFor } from './cast.js';
+import { solidFor } from './solid/index.js';
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const ODD = { wolves: 'wolf', mice: 'mouse', men: 'man', women: 'woman', children: 'child', teeth: 'tooth', feet: 'foot', geese: 'goose', knives: 'knife', leaves: 'leaf', lives: 'life', wives: 'wife', loaves: 'loaf', shelves: 'shelf', calves: 'calf', bacteria: 'bacteria', oxen: 'ox', cacti: 'cactus', fungi: 'fungus', octopi: 'octopus' };
 const stem = (w) => ODD[w] || (w.length > 4 ? w.replace(/(ies)$/, 'y').replace(/(sses)$/, 'ss').replace(/([^s])s$/, '$1') : w.replace(/([^su])s$/, '$1'));
@@ -30,7 +31,7 @@ export function makeLibrary(index) {
     const s = norm(q); if (!s) return null; if (memo.has(s)) return memo.get(s); const r = (() => {
       if (SPECIALS[s]) return { special: s }; if (byNorm.has(s)) return { name: byNorm.get(s) };
       const viaSyn = (k) => { const t = SYN[k]; if (!t) return null; const u = norm(t); return SPECIALS[u] ? { special: u } : byNorm.has(u) ? { name: byNorm.get(u) } : null; };
-      const st = s.split(' ').map(stem).join(' '); let v = viaSyn(s) || viaSyn(st); if (v) return v; if (SPECIALS[st]) return { special: st }; if (byNorm.has(st)) return { name: byNorm.get(st) }; const cast = castFor(s); if (cast) return { special: cast };
+      const st = s.split(' ').map(stem).join(' '); let v = viaSyn(s) || viaSyn(st); if (v) return v; if (SPECIALS[st]) return { special: st }; if (byNorm.has(st)) return { name: byNorm.get(st) }; const cast = solidFor(s) || castFor(s); if (cast) return { special: cast };
       const ws = s.split(' ').filter((w) => !/^(a|an|the|of|and|with|in|on|to|for|big|small|old|new|giant|tiny|huge)$/.test(w)), score = new Map();
       ws.forEach((w, i) => { const m = byWord.get(stem(w)); if (m) for (const [n, k] of m) score.set(n, (score.get(n) || 0) + k * (1 + i * 0.12)); });   // the last noun matters most ("ancient roman coin")
       let best = null, bs = 0; for (const [n, k] of score) if (k > bs || (k === bs && n.length < best.length)) { best = n; bs = k; }
@@ -46,5 +47,5 @@ export function makeLibrary(index) {
     for (const n of all) { const m = norm(n); let k = m === s ? 10 : m.startsWith(s) ? 6 : m.includes(s) ? 4 : (index[n].t || []).some((t) => norm(t).startsWith(s)) ? 2 : 0; if (k) out.push({ n, k: k - m.length / 100 }); }
     return out.sort((a, b) => b.k - a.k).slice(0, max).map((x) => x.n);
   }
-  return { find, exact, search, names, specials: Object.keys(SPECIALS).filter((n) => !SPECIALS[n].cast), cast: Object.keys(SPECIALS).filter((n) => SPECIALS[n].cast), norm, stem, syn: SYN };
+  return { find, exact, search, names, specials: Object.keys(SPECIALS).filter((n) => !SPECIALS[n].cast && !SPECIALS[n].solid), cast: Object.keys(SPECIALS).filter((n) => SPECIALS[n].cast), solids: Object.keys(SPECIALS).filter((n) => SPECIALS[n].solid), norm, stem, syn: SYN };
 }
