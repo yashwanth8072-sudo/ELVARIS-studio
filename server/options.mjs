@@ -2,6 +2,7 @@
 import { LOOKS, lookList } from '../engine/looks.js';
 import { CAPTION_STYLES, CAPTION_POS } from '../engine/captions.js';
 import { WM_STYLES, WM_MOTION, WM_POS } from '../engine/watermark.js';
+import { MOVES } from '../engine/solid/turn.js';
 import { OVERLAYS, GRADES, TRANSITIONS, CAMERAS } from '../engine/effects.js';
 import { SCENES } from '../engine/scenes/index.js';
 import { MOODS } from './audio/music.mjs';
@@ -47,4 +48,4 @@ export function resolve(options, skill, { recent = [], seed = 1 } = {}) {
 export const filmSettings = (o, watermark) => ({ captions: { style: o.captions.style, pos: o.captions.pos, size: o.captions.size, words: o.captions.words || undefined, upper: o.captions.upper, color: o.captions.color, hot: o.captions.hot, font: o.captions.font }, watermark, overlays: o.overlays, grade: o.grade, transition: o.transition, camera: o.camera, intensity: o.intensity, progress: o.progress, shake: o.shake, punch: o.punch });
 const plain = (set) => Object.entries(set).map(([id, v]) => ({ id, name: typeof v === 'string' ? v : v.name || v.label || id, ...(v.blurb ? { blurb: v.blurb } : {}) }));
 /** every list the app needs for its controls */
-export const choices = () => ({ options: OPTIONS, limits: LIMITS, looks: lookList(), captions: plain(CAPTION_STYLES).filter((c) => c.id !== 'none'), captionPos: plain(CAPTION_POS), wmStyles: plain(WM_STYLES), wmMotion: plain(WM_MOTION), wmPos: plain(WM_POS), overlays: plain(OVERLAYS), grades: plain(GRADES), transitions: plain(TRANSITIONS), cameras: plain(CAMERAS), scenes: Object.entries(SCENES).map(([id, s]) => ({ id, name: s.name, use: s.use, items: s.items })), music: plain(MOODS), voices: VOICES, tones: plain(TONES), places: PLACE_NAMES, motions: MOTIONS, langs: Object.entries(LANG).map(([id, name]) => ({ id, name })), res: Object.entries(RES).map(([id, r]) => ({ id, name: r.label })), quality: plain(QUALITY), fonts: FONTS });
+export const choices = () => ({ options: OPTIONS, limits: LIMITS, looks: lookList(), captions: plain(CAPTION_STYLES).filter((c) => c.id !== 'none'), captionPos: plain(CAPTION_POS), wmStyles: plain(WM_STYLES), wmMotion: plain(WM_MOTION), wmPos: plain(WM_POS), overlays: plain(OVERLAYS), grades: plain(GRADES), transitions: plain(TRANSITIONS), cameras: plain(CAMERAS), scenes: Object.entries(SCENES).map(([id, s]) => ({ id, name: s.name, use: s.use, items: s.items })), music: plain(MOODS), voices: VOICES, tones: plain(TONES), places: PLACE_NAMES, moves: Object.keys(MOVES), motions: MOTIONS, langs: Object.entries(LANG).map(([id, name]) => ({ id, name })), res: Object.entries(RES).map(([id, r]) => ({ id, name: r.label })), quality: plain(QUALITY), fonts: FONTS });

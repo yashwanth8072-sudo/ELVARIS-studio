@@ -5,7 +5,7 @@ import { fontOf, width, fit, block } from './text.js';
 import { treat, sprite, softBlur } from './treat.js';
 import { LOOKS } from './looks.js';
 import { SPECIALS } from './specials.js';
-import { solidOf, EYE_LEVEL, TALL } from './solid/index.js';
+import { solidOf, EYE_LEVEL, TALL, DISTANCE } from './solid/index.js';
 
 export const SIZES = { short: [1080, 1920], long: [1920, 1080] };
 const BUCKET = [140, 240, 380, 560, 800, 1000];
@@ -28,15 +28,15 @@ export function makeStage({ env, lib, look = 'aurora', format = 'short', k = 1, 
   // ── illustrations ────────────────────────────────────────────────────────────────────────────────────────────────
   /** make sure an object is ready to draw at `size` design units; returns a handle for S.obj */
   S.need = async (query, size = 500) => {
-    let f = typeof query === 'object' && query ? query : lib.find(query); if (!f) return null; if (L.solid && f.name) { const s = solidOf(f.name); if (s) f = { special: s }; }
+    let f = typeof query === 'object' && query ? query : lib.find(query); if (!f) return null; if (L.solid) { const s = solidOf(f.name || f.special); if (s) f = { special: s }; }
     if (f.special) { const sp = SPECIALS[f.special]; if (sp.prepare) { const key = 'prep' + f.special; if (!cache.has(key)) cache.set(key, await sp.prepare(S)); } if (sp.solid && !cache.has('warm' + f.special)) { cache.set('warm' + f.special, 1); sp.draw(env.createCanvas(8, 8).getContext('2d'), S, 24, 0); }   // models are built here, not in the middle of a shot
-      return { special: f.special, k: sp.k || 1, still: sp.person || sp.bust ? 1 : 0, person: sp.person, bust: sp.bust, solid: sp.solid }; }
+      return { special: f.special, k: sp.k || 1, still: sp.person || sp.bust || sp.floor ? 1 : 0, person: sp.person, bust: sp.bust, floor: sp.floor, solid: sp.solid }; }
     const px = Math.min(1000, size * k), n = BUCKET.find((b) => b >= px * 0.92) || 1000, key = `obj|${f.name}|${n}`; let sp = cache.get(key);
     if (!sp) { const base = await env.loadObject(f.name, n); if (!base) return null; sp = treat(env.createCanvas, base, n, L); cache.set(key, sp); }
     return { name: f.name, sp };
   };
   S.obj = (c, h, x, y, size, o = {}, t = 0) => {
-    if (!h || size <= 1 || o.a === 0) return;
+    if (!h || size <= 1 || o.a === 0) return; if (S.turn && !S.turn.still && (h.person || (h.floor && S.low))) [x, y, size] = S.around(x, y, size, h.person);
     if (h.special) { c.save(); c.globalAlpha *= clamp(o.a ?? 1); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale(o.sx ?? 1, o.sy ?? 1); SPECIALS[h.special].draw(c, S, (size / 2) * h.k, t); c.restore(); } else sprite(c, h.sp, x, y, size, o);
   };
   /** a contact shadow that sits an object on the ground */
@@ -44,6 +44,12 @@ export function makeStage({ env, lib, look = 'aurora', format = 'short', k = 1, 
 
   /** where feet belong for a person of this size, so that smaller people simply stand further back in the 3D places */
   S.feet = (z) => { const base = S.ground + 36, R = short ? 330 : 270; return base - EYE_LEVEL * TALL * (R - z / 2); };
+
+  /** when the camera circles the scene, whoever stands beside the middle moves across the picture and nearer or further away */
+  S.around = (x, y, z, person = 1) => {
+    const { yaw, eye } = S.turn, R = short ? 330 : 270, p = TALL * R, D = DISTANCE, base = S.ground + 36, s = person ? z / (2 * R) : 1, X = (x - W / 2) / (p * s), Z = D * (1 - 1 / s), C = Math.cos(yaw), q = Math.sin(yaw), s2 = D / Math.max(1, D - (X * q + Z * C)), z2 = (z * s2) / s, low = z * 0.47;
+    return [W / 2 + p * s2 * (X * C - Z * q), y + low - (base + p * EYE_LEVEL * (s - 1)) + (base + p * eye * (s2 - 1)) - z2 * 0.47, z2];
+  };
 
   // ── type ─────────────────────────────────────────────────────────────────────────────────────────────────────────
   S.fit = (text, o) => fit(mc, text, { family: S.head, ...o });
