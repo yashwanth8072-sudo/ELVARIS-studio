@@ -310,8 +310,8 @@ main.main:has(.offline) > .view { min-height: calc(100vh - 42px) }
 .lines li:hover .menu .btn, .lines .menu .btn:focus-visible, .lines .menu .btn[aria-expanded=true] { opacity: 1 }
 .lines.fixed .say { cursor: default }
 .feel { grid-column: 3; grid-row: 2; display: flex; align-items: center; gap: 8px; padding: 0 8px 4px; font-size: 13px; color: var(--ink3) }
-.feel .text { flex: 1; min-width: 0; min-height: 0; padding: 3px 8px; font-size: 13.5px; background: none; border-color: transparent; color: var(--ink2) }
-.feel .text:hover:not(:disabled), .feel .text:focus { background: var(--raise) }
+.feel select { padding: 3px 8px; border: 1px solid transparent; border-radius: 8px; font: inherit; background: none; color: var(--ink2) }
+.feel select:hover:not(:disabled), .feel select:focus { background: var(--raise) }
 .ask-line, .scene-form { grid-column: 3/-1; margin: 6px 0 8px }
 .ask-line { display: flex; gap: 6px }
 .scene-form { padding: 14px; border-radius: 12px; background: var(--raise) }
@@ -648,3 +648,4 @@ main.main > .view { min-height: 100% }
 :root:not([data-theme=dark]) input[type=range]::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--deck) }
 .shelf .video-a .btn.small:not(.only) { padding: 0 11px; background: var(--raise) } .shelf .video-a { gap: 2px } .shelf .video-a .btn.only { width: 30px }
 .progress { background: color-mix(in srgb, var(--ink) 20%, transparent) }
+.steps-hf { margin: 0; padding-left: 20px; list-style: decimal }

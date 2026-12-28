@@ -1,4 +1,5 @@
 // Makes any script safe to film: tidies the words, resolves every picture, and swaps a scene that could not work for one that can.
+import { feelingOf } from '../voice/voices.mjs';
 import { library, SCENES } from './catalog.mjs';
 import { directLine, cutLines, isCountry, picturesIn } from './director.mjs';
 import { motionOf } from '../../engine/actors.js';
@@ -9,8 +10,6 @@ export function cleanSay(s) { return str(s).normalize('NFC').replace(/https?:\/\
 const short = (s, words, chars) => { let t = str(s).replace(EMOJI, '').replace(/[*_`#]+/g, '').replace(/\s+/g, ' ').trim(); if (t.split(' ').length > words) t = t.split(' ').slice(0, words).join(' ').replace(/\s+(of|the|a|an|and|to|in|with|for|on|or|its|by)$/i, ''); if (t.length > chars) t = t.slice(0, chars).replace(/\s+\S*$/, ''); return t.replace(/[,;:]$/, ''); };
 const norm = (s) => str(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\p{M}\s]/gu, '').replace(/\s+/g, ' ').trim(), has = (say, part) => { const p = norm(part); return !!p && ` ${norm(say)} `.includes(` ${p} `); };
 const number = (v) => { if (typeof v === 'number') return Number.isFinite(v) ? v : 0; const m = str(v).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); return m ? Number(m[0]) : 0; };
-/** how a line is spoken, in a few plain words */
-export const cleanTone = (t) => str(t).replace(EMOJI, '').replace(/[\[\]{}()<>*_`#"“”]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120).replace(/[.,;:\s]+$/, '');
 export function picture(q) { const s = str(q).trim(); if (!s) return ''; const f = library().find(s); return f ? f.special || f.name.replace(/-/g, ' ') : ''; }
 const LABEL = { chat: [18, 90], list: [9, 60], timeline: [3, 20], callouts: [4, 30], headline: [5, 32], depth: [4, 28] }, TEXT = { words: [16, 110], quote: [40, 230], term: [22, 150], verdict: [14, 90], headline: [14, 90], rank: [14, 90], cta: [8, 48], setting: [6, 36], stat: [9, 60], bars: [9, 60], line: [9, 60] };
 
@@ -31,12 +30,12 @@ export function cleanScene(raw, { channel = '', format = 'short', i = 0, last = 
   let got = null, t = type; for (const k of [type, ...(NEXT[type] || [])]) { got = fit(k); if (got) { t = k; break; } }
   if (!got) { const d = directLine(say, { i, last, channel }); notes.push(`${type} could not be drawn, using ${d.visual.type}`); Object.assign(v, d.visual, { title: v.title }); t = d.visual.type; got = d.visual.items; } else if (t !== type) notes.push(`${type} changed to ${t}`);
   v.type = t; v.items = got; if (t === 'hero' && !v.items.some((x) => x.icon)) { const p = picturesIn(say, 1)[0]; if (p) v.items = [{ icon: p.icon, label: '', value: 0, note: '', motion: '', at: p.at }]; else { v.type = 'words'; v.items = []; } } if (v.type === 'words' && v.text && !norm(v.text).split(' ').some((w) => has(say, w))) v.text = '';
-  let emphasis = (Array.isArray(raw?.emphasis) ? raw.emphasis : []).map(str).filter((e) => has(say, e)).slice(0, 3); const tone = say ? cleanTone(raw?.tone) : ''; return { scene: { say, ...(tone ? { tone } : {}), visual: v, emphasis, ...(raw?.id ? { id: raw.id } : {}) }, notes };
+  let emphasis = (Array.isArray(raw?.emphasis) ? raw.emphasis : []).map(str).filter((e) => has(say, e)).slice(0, 3); const feeling = say ? feelingOf(raw?.feeling) : ''; return { scene: { say, ...(feeling ? { feeling } : {}), visual: v, emphasis, ...(raw?.id ? { id: raw.id } : {}) }, notes };
 }
 /** the whole script; `keepWords` for narration written by the owner, `own` when the owner chose the pictures too */
 export function cleanScript(scenes, o = {}) {
   const out = [], notes = [], list = (Array.isArray(scenes) ? scenes : []).filter((s) => s && (cleanSay(s.say) || s.visual?.type === 'chapter'));
-  list.forEach((s, i) => { const n = cleanSay(s.say).split(' ').length, max = o.format === 'long' ? 32 : 26, parts = n > max && !o.keepWords ? cutLines(cleanSay(s.say), 15) : null; if (parts && parts.length > 1) { parts.forEach((p, j) => { const r = cleanScene(j ? { ...directLine(p, { prev: s.visual?.type }), tone: s.tone } : { ...s, say: p }, { ...o, i: out.length, last: i === list.length - 1 && j === parts.length - 1 }); out.push(r.scene); }); notes.push(`line ${i + 1} was long and is now ${parts.length} scenes`); return; } const r = cleanScene(s, { ...o, i: out.length, last: i === list.length - 1 }); out.push(r.scene); r.notes.forEach((q) => notes.push(`line ${i + 1}: ${q}`)); });
+  list.forEach((s, i) => { const n = cleanSay(s.say).split(' ').length, max = o.format === 'long' ? 32 : 26, parts = n > max && !o.keepWords ? cutLines(cleanSay(s.say), 15) : null; if (parts && parts.length > 1) { parts.forEach((p, j) => { const r = cleanScene(j ? { ...directLine(p, { prev: s.visual?.type }), feeling: s.feeling } : { ...s, say: p }, { ...o, i: out.length, last: i === list.length - 1 && j === parts.length - 1 }); out.push(r.scene); }); notes.push(`line ${i + 1} was long and is now ${parts.length} scenes`); return; } const r = cleanScene(s, { ...o, i: out.length, last: i === list.length - 1 }); out.push(r.scene); r.notes.forEach((q) => notes.push(`line ${i + 1}: ${q}`)); });
   // three of a kind in a row reads as a slideshow: turn the middle one into something else when it can be
   if (!o.own) for (let i = 1; i < out.length - 1; i++) { const [a, b, c] = [out[i - 1], out[i], out[i + 1]].map((s) => s.visual.type); const shot = (s) => /^3d /.test(s.visual.items[0]?.icon || '') && s.visual.items[0].icon; if (a === b && b === c && b === 'hero' && !(shot(out[i]) && shot(out[i]) !== shot(out[i - 1]))) {   // different 3D shots may follow each other like cuts in a film
       const s = out[i], n = s.say.split(' ').length; if (s.visual.items.length >= 2 && s.visual.items.every((x) => x.icon)) s.visual.type = 'flow'; else if (n <= 9) { s.visual.type = 'words'; s.visual.text = ''; s.visual.items = s.visual.items.slice(0, 1); } } }

@@ -23,7 +23,7 @@ Use `--auto` (autopilot) only when the user says they want no questions. A Short
 - Ideas: `{{ELVARIS}} ideas "theme" --style what-if --count 8`
 - What is going on: `{{ELVARIS}} list`, `show <id>`, `wait <id>`, `cancel <id>`, `retry <id>`
 - Videos per day: `{{ELVARIS}} plan --channel "Name" --shorts 3 --longs 1 --mode ask --on`. Ask before turning on autopilot.
-- The voices whose id starts with `qw_` act: each scene has a `tone` that says how it is spoken. They are English only and need the emotional voice from Settings (`setup --emotion`, NVIDIA card with 6 GB).
+- The voices whose id starts with `nt_` speak with feelings: each scene has a `feeling` (neutral, happy, sad, angry, surprised, fearful, disgusted). They are English only, run on the processor and need the emotional voice from Settings.
 - What can be chosen: `{{ELVARIS}} styles --json`, `voices --json`, `options`
 - A new style is a folder with a SKILL.md in `My Skills` inside the ELVARIS folder; look at a built-in one in `app/skills` first.
 - Problems: `{{ELVARIS}} doctor`

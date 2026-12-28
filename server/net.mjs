@@ -5,14 +5,14 @@ import path from 'node:path';
 /** fetch(); bin/elvaris.mjs switches on Node's own proxy support when the computer uses one */
 export const webFetch = (url, opts = {}) => fetch(url, opts);
 
-export async function download(url, file, { onProgress, minBytes = 1, tries = 5 } = {}) {
+export async function download(url, file, { onProgress, minBytes = 1, tries = 5, headers = {} } = {}) {
   if (fs.existsSync(file) && fs.statSync(file).size >= minBytes) return file;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const part = file + '.part'; let last;
   for (let n = 0; n < tries; n++) {
     try {
       let have = fs.existsSync(part) ? fs.statSync(part).size : 0;
-      const r = await webFetch(url, { headers: have ? { Range: `bytes=${have}-` } : {}, redirect: 'follow' });
+      const r = await webFetch(url, { headers: { ...headers, ...(have ? { Range: `bytes=${have}-` } : {}) }, redirect: 'follow' });
       if (r.status === 416) { fs.rmSync(part, { force: true }); continue; }
       if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
       if (have && r.status !== 206) { fs.rmSync(part, { force: true }); have = 0; }
