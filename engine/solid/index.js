@@ -101,7 +101,7 @@ function paint(c, S, id, r, t) {
     S.cache.set(key, v);
   }
   if (v.feet) { const p = TALL * R * d.view.k; for (const [x, y, z] of v.feet) { const k = DISTANCE / (DISTANCE - z), a = clamp(1 - y * 5) * 0.62; c.save(); c.translate(x * p * k, FEET * R + (EYE_LEVEL * (k - 1)) * p); c.scale(1, 0.26); S.glow(c, p * 0.03, 0, p * 0.2, '#1a1c22', a); c.restore(); } }
-  if (low && v.cv) { c.save(); c.translate(v.x + v.w / 2, R * 0.8); c.scale(1, 0.2); S.glow(c, 0, 0, v.w * 0.62, '#1a1c22', 0.6); c.restore(); }
+  if (low && v.cv) { c.save(); c.translate(v.x + v.w / 2, v.y + v.h - v.w * 0.07); c.scale(1, 0.2); S.glow(c, 0, 0, v.w * 0.62, '#1a1c22', 0.6); c.restore(); }
   if (v.cv) c.drawImage(v.cv, v.x, v.y, v.w, v.h);
 }
 const POSES_FREE = /sleeping|falling|sitting/;
