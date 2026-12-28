@@ -10,7 +10,7 @@ export const DAYLIGHT = { dir: unit([-0.46, 0.7, 0.8]), sun: [1.3, 1.2, 1.06], s
 /** parts: [{ mesh, m: 3×4 matrix or null, bones: [3×4...], ghost, shift }], cam: { eye, f, cx, cy, pitch, yaw } (yaw walks the
  *  camera round the middle of the scene, to the right when positive; the light stays where it is).
  *  Returns { data, x, y, w, h }: colours for a window of the w×h picture, empty where nothing was drawn. */
-export function render(parts, cam, w, h, { ss = 2, light = DAYLIGHT, shadow = 420, full = false, sky = null, occlude = 0, keep = null } = {}) {
+export function render(parts, cam, w, h, { ss = 2, light = DAYLIGHT, shadow = 420, full = false, sky = null, occlude = 0 } = {}) {
   const solid = parts.filter((p) => !p.ghost), ghost = parts.filter((p) => p.ghost); let nv = 0, nt = 0; for (const p of parts) { nv += p.mesh.n; nt += p.mesh.I.length / 3; }
   const X = take('X', Float32Array, nv), Y = take('Y', Float32Array, nv), Q = take('Q', Float32Array, nv), G = take('G', Float32Array, nv * 3), N = take('N', Float32Array, nv * 3);
   const yc = Math.cos(cam.yaw || 0), ys = Math.sin(cam.yaw || 0), [ec, ey, ed] = cam.eye, ex = ec * yc + ed * ys, ez = ed * yc - ec * ys, f = cam.f * ss, cx = cam.cx * ss, cy = cam.cy * ss, cp = Math.cos(cam.pitch || 0), sp = Math.sin(cam.pitch || 0), W0 = w * ss, H0 = h * ss; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, v = 0; const base = new Map();
