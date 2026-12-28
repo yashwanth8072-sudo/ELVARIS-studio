@@ -3,6 +3,7 @@
 import { TAU, clamp, lerp, mix, alpha, rgb, rng, noise2, fbm, wob, rr, circle, poly, smooth } from './core.js';
 import { decodeTopo, orthoPath } from './geo.js';
 import { CAST } from './cast.js';
+import { SOLID } from './solid/index.js';
 
 /** white/black keylines so round live objects match the cut-out and sticker looks */
 function rim(c, S, r) { const o = S.L.object; if (o.outline2) { circle(c, 0, 0, r * (1 + o.outline2.r * 2)); c.fillStyle = o.outline2.color; c.fill(); } if (o.outline) { circle(c, 0, 0, r * (1 + o.outline.r * 2)); c.fillStyle = o.outline.color; c.fill(); } if (S.L.id === 'retro') { circle(c, 0, 0, r * 1.035); c.fillStyle = S.L.key; c.fill(); } }
@@ -19,6 +20,7 @@ const ringed = world('ringed', (x, y, v) => ramp(['#8d6a45', '#e6c58e', '#c79a5f
 
 export const SPECIALS = {
   ...CAST,
+  ...SOLID,
   'black hole': { k: 1, draw(c, S, r, t) {
     const L = S.L, h = r * 0.36, hot = L.lineArt ? [L.ink, L.accent2, L.accent] : L.id === 'noir' ? ['#ffffff', '#c9d2da', '#5d6872'] : ['#fff6dc', '#ffb54a', '#d8421c'], v = L.lineArt ? 0.6 : 1;
     if (!L.lineArt) { S.glow(c, 0, 0, r * 1.35, hot[1], 0.4); S.glow(c, 0, 0, r * 0.75, hot[0], 0.35); }
