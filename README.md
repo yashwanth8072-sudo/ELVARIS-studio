@@ -46,6 +46,14 @@ The studio opens on Home: what needs your yes, tips to get started, the styles a
 - Voices in English, Hindi, Spanish, French, Italian and Portuguese; 11 kinds of music or your own; your own pictures and clips
 - Shorts and long videos per day for each channel, with weekdays, start time and a topic list
 
+## The emotional voice
+An optional narrator who whispers, shouts, laughs or sounds sad. Every line of the script says how it is spoken, for example "whispering, full of fear". The writer fills this in, and you can change it under each line.
+
+1. Open **Settings, Emotional voice** and choose **Set up**. It downloads about 8 GB once and uses about 11 GB of disk space.
+2. Choose Ryan, Aiden, Serena, Vivian or Sohee as the voice of a video. Press play next to a name to hear it.
+
+It needs Linux or Windows and an NVIDIA graphics card with 6 GB of memory, and it speaks English only. On a 6 GB card, close games and other programs that use the card while it records. The other voices work as before and stay the standard. To remove it, delete `ELVARIS/models/emotion`.
+
 ## Styles are skills
 Every script the studio writes opens with a spoken hook in the first 5 seconds, such as "Why would…", "Did you know…", "This is how…" or "What will you…". The form changes from video to video. Scripts you paste in are never changed, and a channel rule or a note for the writer can ask for another opening.
 
@@ -57,7 +65,7 @@ The plan works while the studio is open. Turn on *Start quietly with the compute
 YouTube does not pay channels it judges to be mass-produced or repetitive. A few videos with your own angle are safer than many similar ones. Check the facts in the text file before you publish. The studio never uploads anything itself.
 
 ## Command line
-Windows: `%USERPROFILE%\ELVARIS\elvaris.cmd help`. Mac and Linux: `~/ELVARIS/elvaris help`.
+Windows: `%USERPROFILE%\ELVARIS\elvaris.cmd help`. Mac and Linux: `~/ELVARIS/elvaris help`. `setup --emotion` sets up the emotional voice.
 
     elvaris make "What if the Moon disappeared" --style what-if --auto
     elvaris plan --channel "My Channel" --shorts 3 --mode ask --on

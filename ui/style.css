@@ -309,6 +309,9 @@ main.main:has(.offline) > .view { min-height: calc(100vh - 42px) }
 .lines .menu .btn { opacity: 0 }
 .lines li:hover .menu .btn, .lines .menu .btn:focus-visible, .lines .menu .btn[aria-expanded=true] { opacity: 1 }
 .lines.fixed .say { cursor: default }
+.feel { grid-column: 3; grid-row: 2; display: flex; align-items: center; gap: 8px; padding: 0 8px 4px; font-size: 13px; color: var(--ink3) }
+.feel .text { flex: 1; min-width: 0; min-height: 0; padding: 3px 8px; font-size: 13.5px; background: none; border-color: transparent; color: var(--ink2) }
+.feel .text:hover:not(:disabled), .feel .text:focus { background: var(--raise) }
 .ask-line, .scene-form { grid-column: 3/-1; margin: 6px 0 8px }
 .ask-line { display: flex; gap: 6px }
 .scene-form { padding: 14px; border-radius: 12px; background: var(--raise) }

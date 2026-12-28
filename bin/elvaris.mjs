@@ -12,7 +12,7 @@ if (major < 20 || (major === 20 && minor < 9)) { console.error(`ELVARIS studio n
 if ((process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY) && !process.env.NODE_USE_ENV_PROXY) { const r = spawnSync(process.execPath, [ME, ...argv], { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' }, windowsHide: true }); process.exit(r.status ?? 1); }
 
 const { DIRS, ensureDirs, HOME } = await import('../server/paths.mjs');
-const flags = {}, words = []; for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) { words.push(a); continue; } const [k, ...v] = a.slice(2).split('='); const solo = ['auto', 'steps', 'long', 'short', 'json', 'no-open', 'background', 'quick', 'video', 'help', 'fresh', 'no-wait', 'on', 'off', 'no-research', 'from-window'].includes(k); flags[k] = v.length ? v.join('=') : solo ? true : argv[++i] ?? true; }
+const flags = {}, words = []; for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) { words.push(a); continue; } const [k, ...v] = a.slice(2).split('='); const solo = ['auto', 'steps', 'long', 'short', 'json', 'no-open', 'background', 'quick', 'video', 'help', 'fresh', 'no-wait', 'on', 'off', 'emotion', 'no-research', 'from-window'].includes(k); flags[k] = v.length ? v.join('=') : solo ? true : argv[++i] ?? true; }
 const tty0 = process.stdout.isTTY, cmd = (words.shift() || (flags.help ? 'help' : tty0 ? 'start' : 'open')).toLowerCase(), rest = words.join(' ').trim(), tty = process.stdout.isTTY, dim = (s) => (tty ? `\x1b[2m${s}\x1b[0m` : s), bold = (s) => (tty ? `\x1b[1m${s}\x1b[0m` : s), clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const die = (m) => { console.error(m); process.exit(1); };
 
@@ -37,7 +37,7 @@ const LABEL = { writing: 'Writing the script', 'review-script': 'Script is waiti
 const ASK = { 'review-voice': ['The voice is recorded', 'Is the voice OK?'], 'review-cast': ['The characters and pictures are chosen', 'Are they OK?'], 'review-frames': ['The frames are ready', 'Are the frames OK? A yes draws the video.'], 'review-video': ['The preview is ready', 'Make the final video?'], 'review-final': ['The video is made', 'Save it on the Desktop?'] };
 /** which drawings appear, and in which lines */
 const castOut = (j) => { const m = new Map(); (j.script?.scenes || []).forEach((s, i) => { for (const n of new Set((s.visual?.items || []).map((x) => x.icon).filter(Boolean))) m.set(n, [...(m.get(n) || []), i + 1]); }); return [...m].sort((a, b) => b[1].length - a[1].length).map(([n, L]) => `  ${n.padEnd(28)} ${dim(`line ${L.join(', ')}`)}`).join('\n'); };
-const scriptOut = (j) => { const s = j.script; if (!s) return ''; return [`${bold(s.meta.title)}`, dim(`${j.styleTitle} · ${j.format === 'long' ? 'long video' : 'Short'} · about ${clock(s.seconds)} · ${s.words} words · voice ${j.final.voice} · look ${j.final.look}`), '', ...s.scenes.map((x, i) => `${String(i + 1).padStart(3)}  ${x.say || `[chapter: ${x.visual?.title || ''}]`}`), '', s.meta.description, '', s.meta.hashtags.map((h) => `#${h}`).join(' '), s.sources?.length ? `\nSources:\n${s.sources.map((x) => `  ${x.title} ${x.url}`).join('\n')}` : ''].join('\n'); };
+const scriptOut = (j) => { const s = j.script; if (!s) return ''; return [`${bold(s.meta.title)}`, dim(`${j.styleTitle} · ${j.format === 'long' ? 'long video' : 'Short'} · about ${clock(s.seconds)} · ${s.words} words · voice ${j.final.voice} · look ${j.final.look}`), '', ...s.scenes.map((x, i) => `${String(i + 1).padStart(3)}  ${x.say || `[chapter: ${x.visual?.title || ''}]`}${x.tone && /^qw_/.test(j.final.voice) ? dim(`  (${x.tone})`) : ''}`), '', s.meta.description, '', s.meta.hashtags.map((h) => `#${h}`).join(' '), s.sources?.length ? `\nSources:\n${s.sources.map((x) => `  ${x.title} ${x.url}`).join('\n')}` : ''].join('\n'); };
 async function follow(id, { until = ['done', 'failed', 'cancelled', 'review-script', ...Object.keys(ASK)] } = {}) {
   let last = '', shown = 0; for (;;) { const j = await api(`/api/jobs/${id}`), st = j.stage, line = j.wait ? `Waiting: ${j.wait.message} Next try at ${new Date(j.wait.until).toLocaleTimeString()}` : `${st?.name || LABEL[j.status]}${st?.detail ? ` · ${st.detail}` : ''}`; const pct = st?.u ? ` ${Math.round(st.u * 100)} %${st.eta > 3 ? ` · about ${clock(st.eta)} left` : ''}` : ''; if (until.includes(j.status) && !j.live) { if (tty && shown) process.stdout.write('\r\x1b[2K'); return j; } if (!flags.json) { if (tty) { process.stdout.write(`\r\x1b[2K  ${line}${pct}`.slice(0, (process.stdout.columns || 100) + 8)); shown = 1; } else if (line.split(' · ')[0] !== last) { last = line.split(' · ')[0]; console.log(`  ${line}`); } } await new Promise((ok) => setTimeout(ok, 700)); }
 }
@@ -74,7 +74,7 @@ const COMMANDS = {
   async styles() { const { skills } = await api('/api/state'); if (flags.json) return console.log(JSON.stringify(skills, null, 2)); for (const s of skills) console.log(`${s.id.padEnd(20)} ${s.title.padEnd(20)} ${dim(`${s.formats.join('+')}${s.own ? ' · yours' : ''}`)}\n    ${s.description}`); },
   async voices() { const { choices } = await api('/api/state'); if (flags.json) return console.log(JSON.stringify(choices.voices, null, 2)); for (const v of choices.voices) console.log(`${v.id.padEnd(14)} ${String(v.name).padEnd(12)} ${dim(`${v.lang} · ${v.feel || ''}`)}`); },
   async options() { const { choices } = await api('/api/state'); console.log(JSON.stringify(choices, null, 2)); },
-  async setup() { ensureDirs(); const { doctor, getVoices } = await import('../server/doctor.mjs'); await getVoices(flags.quick ? 'light' : flags.model); process.exit(await doctor({ video: flags.video }) ? 0 : 1); },   // the voice helper would keep it open
+  async setup() { ensureDirs(); const { doctor, getVoices, getEmotion } = await import('../server/doctor.mjs'); await getVoices(flags.quick ? 'light' : flags.model); if (flags.emotion) await getEmotion(); process.exit(await doctor({ video: flags.video }) ? 0 : 1); },   // the voice helper would keep it open
   async doctor() { ensureDirs(); const { doctor } = await import('../server/doctor.mjs'), ok = await doctor({ video: flags.video }); process.exit(ok ? 0 : 1); },
   help() { console.log(`${bold('ELVARIS studio')}
 
@@ -95,6 +95,7 @@ const COMMANDS = {
   elvaris plan --channel "Name" --shorts 3 --longs 1 --mode auto --on      videos per day
   elvaris styles | voices | options  what you can choose from         --json for programs
   elvaris setup | doctor [--video]   download the voices, check this computer (and make a test video)
+      --emotion                      with setup: add the emotional voice (NVIDIA card with 6 GB)
   elvaris stop
 
 Your files: ${HOME}`); },

@@ -2,7 +2,7 @@
 import { typesFor } from './catalog.mjs';
 const S = { type: 'string' }, N = { type: 'number' }, obj = (p) => ({ type: 'object', additionalProperties: false, required: Object.keys(p), properties: p }), arr = (items) => ({ type: 'array', items });
 export const item = obj({ icon: S, label: S, value: N, note: S, motion: S, at: S });
-export const scene = (format) => obj({ say: S, visual: obj({ type: { type: 'string', enum: typesFor(format) }, title: S, place: S, items: arr(item), text: S, unit: S }), emphasis: arr(S) });
+export const scene = (format) => obj({ say: S, tone: S, visual: obj({ type: { type: 'string', enum: typesFor(format) }, title: S, place: S, items: arr(item), text: S, unit: S }), emphasis: arr(S) });
 export const fact = obj({ claim: S, source: S });
 export const thumb = obj({ words: S, hot: S, icon: S, icon2: S, place: S, layout: { type: 'string', enum: ['side', 'spot', 'band'] } });
 export const meta = obj({ title: S, alternatives: arr(S), line1: S, line2: S, paragraph: S, signoff: S, hashtags: arr(S), tags: arr(S) });
