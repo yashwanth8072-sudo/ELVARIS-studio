@@ -315,3 +315,6 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
   .toast span { flex: 1 }
   .toast button { flex: none; min-height: 30px; text-decoration: underline; text-underline-offset: 4px }
 }
+
+/* Painted as a gradient on purpose: with a plain colour some web views leave black specks in the round corners. */
+main.main { background: linear-gradient(var(--deck), var(--deck)) }
