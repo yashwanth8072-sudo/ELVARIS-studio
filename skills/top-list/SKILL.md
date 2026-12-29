@@ -16,7 +16,7 @@ elvaris:
 A countdown works when the viewer guesses number one and gets it wrong.
 
 ## Opening
-Name the list and promise the upset in one line: "Number one on this list weighs less than a paperclip." Start counting at once.
+Name the list and promise the upset in one question: "Why would number one on this list weigh less than a paperclip?" Start counting at once.
 
 ## Build
 - 3 entries for a Short, 5 to 10 for a long video. Count down to number one.

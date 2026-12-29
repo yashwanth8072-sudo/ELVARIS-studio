@@ -1,5 +1,5 @@
 // What the window knows, how it talks to the studio, and how it hears about changes.
-export const S = { ready: false, offline: false, data: null, route: { view: 'make', id: '' }, channelId: localStorage.getItem('elvaris.channel') || '', toasts: [], dialog: null, menu: '', make: null, video: null, plan: {}, channels: {}, styles: {}, settings: {} };
+export const S = { ready: false, offline: false, data: null, route: { view: 'home', id: '' }, channelId: localStorage.getItem('elvaris.channel') || '', toasts: [], dialog: null, menu: '', make: null, video: null, plan: {}, channels: {}, styles: {}, settings: {} };
 let redraw = () => {}; export const draw = () => redraw(); export const setDraw = (f) => { redraw = f; };
 export class ApiError extends Error {}
 async function call(path, init) { let r; try { r = await fetch(path, init); } catch { throw new ApiError('The studio is not answering. Is it still running?'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw new ApiError(j.error || `The studio answered ${r.status}.`); return j; }
@@ -11,14 +11,14 @@ export const ask = (o) => new Promise((ok) => { S.dialog = { ...o, answer: (v) =
 export const channel = () => S.data?.channels.find((c) => c.id === S.channelId) || S.data?.channels[0] || null, channelOf = (id) => S.data?.channels.find((c) => c.id === id), skill = (id) => S.data?.skills.find((s) => s.id === id), nameOf = (list, id) => (S.data?.choices[list] || []).find((x) => x.id === id)?.name || id;
 export function pickChannel(id) { S.channelId = id; localStorage.setItem('elvaris.channel', id); S.make = null; draw(); }
 export const go = (path) => { if (location.hash !== `#/${path}`) location.hash = `#/${path}`; else draw(); };
-export function readRoute() { const [view, id = ''] = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'); S.route = { view: view || 'make', id }; S.menu = ''; }
+export function readRoute() { const [view, id = ''] = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'); S.route = { view: view || 'home', id }; S.menu = ''; }
 
 const hear = {}; export const on = (type, fn) => { (hear[type] ||= []).push(fn); }; const tell = (type, x) => (hear[type] || []).forEach((f) => f(x));
 export async function start() {
-  S.data = await get('/api/state'); S.ready = true; if (!channelOf(S.channelId) && S.data.channels[0]) S.channelId = S.data.channels[0].id; const es = new EventSource('/api/events'); let was = true;
+  S.data = await get('/api/state'); window.setTheme(S.data.settings.theme); S.ready = true; if (!channelOf(S.channelId) && S.data.channels[0]) S.channelId = S.data.channels[0].id; const es = new EventSource('/api/events'); let was = true;
   es.onopen = async () => { if (!was) { S.data = await get('/api/state').catch(() => S.data); tell('back'); } was = true; S.offline = false; draw(); }; es.onerror = () => { was = false; S.offline = true; draw(); };
   const D = (type, fn) => es.addEventListener(type, (e) => { const x = JSON.parse(e.data); fn(x); tell(type, x); draw(); });
-  D('job', (j) => { const L = S.data.jobs, i = L.findIndex((x) => x.id === j.id); if (i >= 0) L[i] = j; else L.unshift(j); }); D('gone', ({ id }) => { S.data.jobs = S.data.jobs.filter((j) => j.id !== id); }); D('channels', (c) => { S.data.channels = c; if (!channelOf(S.channelId)) S.channelId = c[0]?.id || ''; }); D('skills', (s) => { S.data.skills = s; }); D('settings', (s) => { Object.assign(S.data, s); }); D('plan', (p) => { S.data.plan = p; }); D('voice', (v) => { S.data.voice = v; }); D('media', (m) => { S.data.media = m; }); D('music', (m) => { S.data.music = m; }); D('ask', () => {}); D('done', () => {}); D('failed', () => {}); D('topics', async () => { S.data.topics = (await get('/api/state').catch(() => S.data)).topics; draw(); });
+  D('job', (j) => { const L = S.data.jobs, i = L.findIndex((x) => x.id === j.id); if (i >= 0) L[i] = j; else L.unshift(j); }); D('gone', ({ id }) => { S.data.jobs = S.data.jobs.filter((j) => j.id !== id); }); D('channels', (c) => { S.data.channels = c; if (!channelOf(S.channelId)) S.channelId = c[0]?.id || ''; }); D('skills', (s) => { S.data.skills = s; }); D('settings', (s) => { Object.assign(S.data, s); window.setTheme(S.data.settings.theme); }); D('plan', (p) => { S.data.plan = p; }); D('voice', (v) => { S.data.voice = v; }); D('emotion', (e) => { S.data.emotion = e; }); D('media', (m) => { S.data.media = m; }); D('music', (m) => { S.data.music = m; }); D('ask', () => {}); D('done', () => {}); D('failed', () => {}); D('topics', async () => { S.data.topics = (await get('/api/state').catch(() => S.data)).topics; draw(); });
 }
 // ── words and numbers ──
 export const clock = (s) => { s = Math.max(0, Math.round(s || 0)); const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };

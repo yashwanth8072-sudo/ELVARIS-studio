@@ -17,6 +17,7 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -48,7 +49,6 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(0x14, 0x15, 0x12));
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 30) {   // the page lies between the system bars and above the keyboard
             getWindow().setDecorFitsSystemWindows(false);
@@ -60,12 +60,30 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        colours();
         open();
+    }
+
+    /** the colours chosen in the app are remembered here, because the window stands before the page does */
+    private boolean dark() { return getPreferences(MODE_PRIVATE).getBoolean("dark", false); }
+    private int ground() { return dark() ? Color.BLACK : Color.rgb(0xff, 0xd6, 0x0a); }
+
+    /** the bars of the phone take the colour of the page; their signs are dark on yellow and light on black */
+    private void colours() {
+        root.setBackgroundColor(ground());
+        if (web != null) web.setBackgroundColor(ground());
+        getWindow().setStatusBarColor(ground());
+        getWindow().setNavigationBarColor(ground());
+        if (Build.VERSION.SDK_INT >= 30) {
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(dark() ? 0 : light, light);
+        } else getWindow().getDecorView().setSystemUiVisibility(dark() ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     }
 
     private void open() {
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(0x14, 0x15, 0x12));
+        web.setBackgroundColor(ground());
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -239,6 +257,10 @@ public class MainActivity extends Activity {
                 i.setClipData(ClipData.newRawUri("", u));
                 startActivity(Intent.createChooser(i, null));
             } });
+        }
+
+        @JavascriptInterface public void theme(final boolean dark) {
+            runOnUiThread(new Runnable() { @Override public void run() { getPreferences(MODE_PRIVATE).edit().putBoolean("dark", dark).apply(); colours(); } });
         }
 
         @JavascriptInterface public void awake(final boolean on) {

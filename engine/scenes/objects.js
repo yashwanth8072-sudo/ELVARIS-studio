@@ -8,13 +8,14 @@ const grounded = (F) => F.place && !FLOATS.has(F.place);
 
 export const hero = {
   name: 'Hero', use: 'one big object, with up to 3 small companions', items: [1, 4],
-  async prepare(S, F) { const big = S.short ? (F.items.length > 1 ? 560 : 660) : F.v.title ? 480 : 540; const main = await S.need(F.items[0]?.icon, big * 1.1); return { big, main, rest: await needAll(S, F.items.slice(1, 4), 250), en: pickEnter(S, F.key), side: S.rnd('side' + F.key)() < 0.5 ? 1 : -1 }; },
+  async prepare(S, F) { let big = S.short ? (F.items.length > 1 ? 560 : 660) : F.v.title ? 480 : 540; const main = await S.need(F.items[0]?.icon, big * 1.1); if (main?.solid && F.items.length === 1 && !(main.person && grounded(F))) big = S.short ? 860 : 700;   // organs, cutaways and portraits fill the frame
+    return { big, main, rest: await needAll(S, F.items.slice(1, 4), 250), en: pickEnter(S, F.key), side: S.rnd('side' + F.key)() < 0.5 ? 1 : -1 }; },
   draw(c, S, F, D, t) {
-    const a = area(S, F), it = F.items, g = grounded(F), m = it[0] || {}, y = g ? S.ground + 36 - D.big * 0.47 : a.cy - (m.label ? 34 : 0), lone = !D.rest.some(Boolean), x = S.short || lone ? a.cx : a.cx - D.side * 120;
-    if (!F.place) burstLines(c, x, y, D.big * 0.42, D.big * 0.78, seg(t, (m.t || 0) + 0.12, (m.t || 0) + 0.75), S.L.accent, 16, 9);
+    const a = area(S, F), it = F.items, g = grounded(F), m = it[0] || {}, bust = !!D.main?.bust && F.items.length === 1 && !m.label, y = bust ? S.H * (S.short ? 0.42 : 0.5) : g ? S.ground + 36 - D.big * 0.47 : a.cy - (m.label ? 34 : 0), lone = !D.rest.some(Boolean), x = S.short || lone ? a.cx : a.cx - D.side * 120;
+    if (!F.place && !S.L.solid) burstLines(c, x, y, D.big * 0.42, D.big * 0.78, seg(t, (m.t || 0) + 0.12, (m.t || 0) + 0.75), S.L.accent, 16, 9);
     const spots = S.short ? [[-0.36, -0.33], [0.37, -0.27], [0.36, 0.3]] : [[0.3 * D.side, -0.24], [0.33 * D.side, 0.24], [-0.34 * D.side, -0.2]];
     const comp = (front) => D.rest.forEach((h, i) => { const I = it[i + 1], sx = a.cx + spots[i][0] * a.w * (S.short ? 1 : 1), sy = (g ? y : a.cy) + spots[i][1] * (S.short ? a.h : a.h * 1.05); if ((i === 2) !== front) return; actor(c, S, h, sx, sy, S.short ? 230 : 210, t, { t0: I.t, enter: 'pop', motion: I.motion, act: I.act, d: F.d, k: i * 2 }); S.tag(c, I.label, sx, sy + (S.short ? 146 : 132), { size: 38, max: 270, grow: pop(t, I.t + 0.18) }); });
-    comp(false); actor(c, S, D.main, x, y, D.big, t, { t0: m.t || 0, enter: D.en, motion: m.motion, act: m.act, d: F.d, len: 0.55, ground: g ? S.ground + 40 : 0, flip: m.flip ? -1 : 1 }); comp(true);
+    comp(false); S.bleed = bust; S.low = g ? 1 : 0; actor(c, S, D.main, x, y, D.big, t, { t0: m.t || 0, enter: D.en, motion: m.motion, act: m.act, d: F.d, len: 0.55, ground: g && !bust ? S.ground + 40 : 0, flip: m.flip ? -1 : 1 }); S.bleed = S.low = 0; comp(true);
     if (m.label) S.tag(c, m.label, x, g ? Math.max(a.y + 40, y - D.big * 0.56) : Math.min(a.b - 40, y + D.big * 0.5 + 58), { size: 50, max: a.w * 0.8, grow: pop(t, (m.t || 0) + 0.34), strong: 1 });
     heading(c, S, F, t);
   },
@@ -23,11 +24,11 @@ export const hero = {
 
 export const setting = {
   name: 'Setting', use: 'establish where and when: title is the place stamp, text the date, items stand in the scene', items: [0, 5],
-  async prepare(S, F) { const n = Math.max(1, F.items.length), z = (S.short ? [560, 440, 350, 290, 250] : [450, 420, 370, 320, 280])[n - 1]; return { z, h: await needAll(S, F.items, z), en: F.items.map((_, i) => pickEnter(S, F.key + i)) }; },
+  async prepare(S, F) { const n = Math.max(1, F.items.length), z = (S.L.solid ? (S.short ? [640, 560, 460, 390, 340] : [530, 500, 450, 400, 360]) : S.short ? [560, 440, 350, 290, 250] : [450, 420, 370, 320, 280])[n - 1]; return { z, h: await needAll(S, F.items, z), en: F.items.map((_, i) => pickEnter(S, F.key + i)) }; },
   draw(c, S, F, D, t) {
-    const g = grounded(F), n = F.items.length, y0 = g ? S.ground + 40 : S.box.cy + (S.short ? 120 : 60), slow = S.L.id === 'noir';
-    F.items.forEach((I, i) => { const x = nth(i, n, S.short ? 210 : 420, S.W - (S.short ? 210 : 420)) + (n === 1 ? (S.short ? 0 : 260) : 0), z = D.z * (1 - 0.1 * (i % 2)), y = (g ? y0 - z * 0.47 : y0 + (i % 2 ? -40 : 30)); actor(c, S, D.h[i], x, y, z, t, { t0: I.t, enter: D.en[i], motion: I.motion, act: I.act, d: F.d, ground: g ? y0 : 0, k: i }); if (I.label) S.tag(c, I.label, x, y - z * 0.56, { size: 38, max: S.short ? 300 : 360, grow: pop(t, I.t + 0.3) }); });
-    if (!F.v.title) return; const type = slow ? clamp((t - 0.15) / Math.min(1.1, F.d * 0.4)) : 1, txt = S.up(F.v.title), cut = slow ? txt.slice(0, Math.ceil(txt.length * type)) : txt, f = S.fit(txt, { w: S.box.w * (S.short ? 0.98 : 0.6), size: S.short ? 104 : 96, min: 40, lines: 2, lh: 1.04 }), u = slow ? 1 : ease(t, 0.05, 0.5, E.out5), hl = S.halo(f.size), x = S.box.x + 14, y = S.box.y + 20 + f.height / 2; c.save(); c.globalAlpha *= clamp(u * 1.6); c.translate((u - 1) * 120, 0);
+    const g = grounded(F), n = F.items.length, y0 = g ? S.ground + 40 : S.box.cy + (S.short ? 120 : 60), slow = S.L.id === 'noir', side = S.L.solid ? (S.short ? (n > 2 ? 200 : 300) : n > 2 ? 420 : 620) : S.short ? 210 : 420;
+    S.low = g ? 1 : 0; F.items.forEach((I, i) => { const x = nth(i, n, side, S.W - side) + (n === 1 && !(S.L.solid && !F.v.title) ? (S.short ? 0 : 260) : 0), z = D.z * (1 - 0.1 * (i % 2)), gy = S.L.solid ? S.feet(z) : y0, y = (g ? gy - z * 0.47 : y0 + (i % 2 ? -40 : 30)); actor(c, S, D.h[i], x, y, z, t, { t0: I.t, enter: D.en[i], motion: I.motion, act: I.act, d: F.d, ground: g ? gy : 0, k: i }); if (I.label) S.tag(c, I.label, x, y - z * 0.56, { size: 38, max: S.short ? 300 : 360, grow: pop(t, I.t + 0.3) }); });
+    S.low = 0; if (!F.v.title) return; const type = slow ? clamp((t - 0.15) / Math.min(1.1, F.d * 0.4)) : 1, txt = S.up(F.v.title), cut = slow ? txt.slice(0, Math.ceil(txt.length * type)) : txt, f = S.fit(txt, { w: S.box.w * (S.short ? 0.98 : 0.6), size: S.short ? 104 : 96, min: 40, lines: 2, lh: 1.04 }), u = slow ? 1 : ease(t, 0.05, 0.5, E.out5), hl = S.halo(f.size), x = S.box.x + 14, y = S.box.y + 20 + f.height / 2; c.save(); c.globalAlpha *= clamp(u * 1.6); c.translate((u - 1) * 120, 0);
     c.fillStyle = S.L.accent; c.fillRect(x - 14, S.box.y + 22, 9, (f.height + (F.v.text ? 70 : 6)) * clamp(u)); S.text(c, slow ? { ...f, lines: S.fit(cut || ' ', { w: 1e5, size: f.size, min: f.size, lines: 1 }).lines.length && f.lines.length === 1 ? [{ text: cut }] : typed(f.lines, type) } : f, x + 14, y, { align: 'left', stroke: hl.stroke, sw: hl.sw }); S.small(c, F.v.text, x + 14, y + f.height / 2 + 34, { align: 'left', size: 44, a: ease(t, 0.35, 0.7), lines: 1, fill: S.dark ? S.L.ink : S.L.ink }); c.restore();
   },
   cues: (F) => [{ t: 0.05, k: F.look === 'noir' ? 'type' : 'whoosh' }, ...pops(F)],

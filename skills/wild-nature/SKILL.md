@@ -16,7 +16,7 @@ elvaris:
 One creature, one impossible ability, and the reason it exists.
 
 ## Opening
-The animal in the middle of doing it: "This shrimp throws a punch so fast that the water boils." Its name can wait a line.
+The animal in the middle of doing it: "How can a shrimp punch so fast that the water boils?" Its name can wait a line.
 
 ## Build
 - What it does, how the body does it, why evolution paid for it.

@@ -16,7 +16,7 @@ elvaris:
 History is people making decisions without knowing how it ends. Tell it from inside that moment.
 
 ## Opening
-Start with a person doing something specific at a specific time: "In 1518, a woman steps into a street in Strasbourg and starts to dance. She does not stop for six days." The year comes in the first line.
+Ask about a person doing something strange: "Why would hundreds of people dance until they collapsed?" The second line gives the year, the place and the person: "In 1518, a woman steps into a street in Strasbourg and starts to dance."
 
 ## Build
 - One thread, one main person or group. Name others only if the story breaks without them.

@@ -32,8 +32,12 @@ test('the finished sound is as loud as YouTube plays it and stays under the peak
   const L = sine(220, 0.05, 6).map((v, i) => v * (i % 24000 < 600 ? 7 : 1)), R = Float32Array.from(L), r = D.master(L, R), v = D.loudness(L, R), top = 20 * Math.log10(D.truePeak(L, R)); assert.ok(Math.abs(v + 14) < 0.5, `${v} LUFS`); assert.ok(Math.abs(r.lufs - v) < 0.2, `reported ${r.lufs}, is ${v}`); assert.ok(top < -1.4, `peak ${top} dB`);
 });
 
-test('the menu has the same entries as on the computer', () => {
-  const entries = (f) => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/nav\('(\w+)', '(\w+)', '([^']+)'/g)].map((m) => m.slice(1).join(' ')); assert.ok(entries('ui/app.js').length > 4); assert.deepEqual(entries('mobile/src/app/main.js'), entries('ui/app.js'));
+test('the menu has every entry of the computer version, and the videos and settings that stand elsewhere there', () => {
+  const entries = (f) => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/nav\('(\w+)', '(\w+)', '([^']+)'/g)].map((m) => m.slice(1).join(' ')), here = entries('mobile/src/app/main.js'), there = entries('ui/app.js'); assert.ok(there.length > 3); assert.deepEqual(here.filter((x) => there.includes(x)), there); assert.deepEqual(here.filter((x) => !there.includes(x)), ['videos videos Videos', 'settings settings Settings']);
+});
+
+test('a voice that only works on a computer cannot be chosen', async () => {
+  const f = 'server/voice/voices.mjs', [[from, to]] = PATCHES[f], V = await import(`data:text/javascript,${encodeURIComponent(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(from, () => to))}`); assert.ok(V.VOICES.length > 20); assert.equal(V.VOICES.some((v) => v.emotion), false); assert.equal(V.hasEmotion('nt_paul'), false); assert.equal(V.parseVoice('nt_paul')[0].id, 'am_michael');
 });
 
 test('every passage that reads differently on a phone still exists exactly once', () => {

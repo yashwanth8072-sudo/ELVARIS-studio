@@ -15,6 +15,8 @@ const share = (files, text) => navigator.share({ files, ...(text ? { text } : {}
 /** the phone's share sheet: YouTube, WhatsApp, Drive … */
 export async function shareFile(path, name, type) { const blob = await getBlob(path, type); if (N()) { N().share(await hand(blob, name), type); return ''; } if (canShare(blob, name)) { await share([new File([blob], name, { type })]); return ''; } return saveFile(path, name, type); }
 if (N()) Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => N().copy(String(t)), readText: async () => N().paste() } });
+/** bright or dark: the bars of the phone take the colours of the page */
+const paint = window.setTheme; window.setTheme = (name) => { paint?.(name); N()?.theme?.(name === 'dark'); };
 let lock = null, want = false; const awake = async () => { if (N()) return N().awake(want); try { if (want && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } else if (!want && lock) { await lock.release(); lock = null; } } catch { /* battery saver */ } };
 /** the screen stays on while a video is being made: phones pause apps that are out of sight */
 export function stayAwake(on) { if (on !== want) { want = on; awake(); } } document.addEventListener('visibilitychange', () => want && awake());

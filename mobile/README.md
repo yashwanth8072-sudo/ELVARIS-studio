@@ -14,8 +14,9 @@ The first start asks for your channel and the script writer, then downloads the 
 
 | | Computer | Phone |
 |---|---|---|
-| Layout | Menu on the left, form and picture side by side | The same when the phone is held sideways. Upright, everything stands in one column beside the menu |
+| Layout | Bar on top, menu and video library on the left, form and picture side by side | The same bar and menu with signs and short names; your videos are the squares below the menu. Upright, everything stands in one column beside them |
 | Script writer | Claude Code, Anthropic API, other service, own script | Anthropic API, other service, own script. For your own script the app prepares a request that you paste into the Claude app |
+| Voices | Kokoro, and on a PC with Python also the voice with feelings (NeuTTS-2E) | Kokoro. The voice with feelings needs a PC |
 | Finished videos | A folder on the Desktop | Inside the app. *Save* puts them into the gallery, *Share* hands them to YouTube and other apps |
 | Size | Up to 4K | From 720p, no 4K |
 | While a video is made | The studio may stay in the background | The app has to stay open. If it is closed, it takes up the same step again at the next start |

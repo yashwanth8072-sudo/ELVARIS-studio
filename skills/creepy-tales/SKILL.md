@@ -18,7 +18,7 @@ elvaris:
 Original fiction. Something ordinary is wrong by one detail, and the detail grows.
 
 ## Opening
-Normal, then wrong: "Your daughter is calling you from her bedroom. She is standing next to you." Two sentences, present tense, second person.
+Ask about something normal that is already wrong: "Why would your daughter call you from her bedroom? She is standing next to you." Two sentences, present tense, second person.
 
 ## Build
 - One place, one night, one rule that is about to be broken.

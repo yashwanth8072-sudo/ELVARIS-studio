@@ -16,7 +16,7 @@ elvaris:
 Show the viewer something their own mind is doing right now.
 
 ## Opening
-Make them do it or catch them doing it: "You already decided whether to keep watching. It took you under a second." The first line is about "you".
+Catch them doing it: "Did you know you already decided whether to keep watching? It took you under a second." The first line is about "you".
 
 ## Build
 - A situation from daily life, the wrong reason we give ourselves, then the real one.

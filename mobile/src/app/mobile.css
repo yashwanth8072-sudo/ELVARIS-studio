@@ -1,23 +1,21 @@
-
-/* ── the phone ── the computer's layout with larger targets. The menu stays on the left. Upright, everything stands in one column; held sideways, the form and the picture stand side by side as on the computer */
-:root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --pad: 14px }
+/* ── the phone ── the computer's layout with larger targets: the bar on top, the menu and the videos on the left, the page as a panel. Upright, everything in the page stands in one column; held sideways, the form and the picture stand side by side as on the computer */
+:root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --pad: 14px; --gap: 6px; --topbar: 56px; --rail: 64px }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 html, body, #app { height: 100dvh }
 body { font-size: 15px; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none }
 input, textarea, .readable, .readonly, .facts, .licences { user-select: text; -webkit-user-select: text }
 button, a, label, select, input { touch-action: manipulation }
-#app { grid-template-rows: minmax(0, 1fr) auto; padding: var(--st) var(--sr) 0 var(--sl) }
-#app:has(.rail) { background: linear-gradient(to right, var(--deck) calc(var(--sl) + var(--rail)), var(--ground) 0) }
-.rail, .welcome, .boot { grid-row: 1/-1 }
-main.main { grid-column: 2; grid-row: 1; display: block; overflow-x: hidden; overscroll-behavior: contain; scroll-padding: 110px 0 }
+#app { padding: var(--st) calc(8px + var(--sr)) calc(var(--gap) + var(--sb)) calc(8px + var(--sl)) }
+main.main { display: block; overflow-x: hidden; overscroll-behavior: contain; scroll-padding: 110px 0 }
 main.main > .view { min-height: 100% }
-.boot { display: grid; justify-items: center; gap: 20px; padding: 32px; text-align: center }
+.boot { display: grid; justify-items: center; gap: 20px; padding: 32px; text-align: center; color: var(--ink) }
+.narrow-only { display: none !important }
 
 /* targets for fingers; fields keep 16px, or iPhones zoom in */
-.btn { min-height: 44px }
+.btn { min-height: 44px; border-radius: 26px }
 .btn.small { min-height: 40px; font-size: 14px }
 .btn.only { width: 42px; min-height: 42px }
-.btn:active:not(:disabled), .nav a:active, .style-grid button:active, .choices button:active { opacity: .7 }
+.btn:active:not(:disabled), .nav a:active, .mine a:active, .cov:active, .pickrow button:active, .tip:active, .t6:active, .choices button:active { opacity: .7 }
 .text, .select select, .say, .from input { font-size: 16px }
 .text, .select select { min-height: 46px }
 .hint, .field > label, .slider-top label, .label-line { font-size: 13.5px }
@@ -33,6 +31,12 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
 .colours { gap: 10px }
 .colours button, .custom { width: 36px; height: 36px }
 .colours .auto { height: 36px; border-radius: 18px }
+.feel select { min-height: 36px }
+.cast-at button { min-height: 30px; padding: 2px 9px }
+.cast .btn { background: var(--deck) }
+.steps .link { min-height: 30px }
+.row-s > header a { padding: 8px 0; white-space: nowrap }
+.promo .btn:hover:not(:disabled) { background: var(--on) }
 .chips button { min-height: 40px; border-radius: 20px }
 .drop.small { min-height: 42px }
 .hear { width: 42px; height: 42px }
@@ -40,14 +44,13 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
 .spots { grid-template-columns: repeat(3, 56px) }
 .spots button { height: 42px }
 .days { gap: 4px }
-.days button { width: 36px; height: 42px }
+.days button { width: 36px; height: 40px; border-radius: 13px }
 .from input { min-height: 42px }
 .menu-list button { min-height: 46px; font-size: 15px }
 .row h3 button { min-height: 52px }
 .lines .menu .btn { opacity: 1; color: var(--ink3) }
 .alts button { min-height: 40px }
 .back { min-height: 34px }
-.launch, .decide { padding-bottom: calc(14px + var(--sb)) }
 .typing .launch, .typing .decide { position: static }
 .monitor.short .glass { aspect-ratio: 9/16 }
 .sheet, .side-b, .final { min-width: 0; width: 100%; max-width: none }
@@ -57,67 +60,95 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
 .sheet > *, .side-b > * { min-width: 0 }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 .two .btn { padding: 0 8px }
-.ask-claude { display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: var(--deck); color: var(--ink2) }
+.ask-claude { display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: var(--raise); color: var(--ink2) }
+.ask-claude .text { background: var(--deck) }
+.scene-form .text, .scene-form select { background: var(--deck) }
 .files { display: grid }
 .files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line) }
 .files span { min-width: 0; overflow-wrap: anywhere }
 .files small { display: block; color: var(--ink3) }
 .licences { white-space: pre-wrap; font: inherit; font-size: 14px; color: var(--ink2); overflow-wrap: anywhere }
 
-/* the menu: names under the pictures, because there is no room beside them */
-.now-b { display: none }
-@media (max-width: 1080px) {
-  :root { --rail: 62px }
-  .rail { gap: 12px; padding: 10px 4px calc(10px + var(--sb)); scrollbar-width: none }
-  .brand { min-height: 38px }
-  .who-now { min-height: 48px }
-  .nav { grid-template-columns: minmax(0, 1fr); gap: 4px }
-  .nav a { flex-direction: column; gap: 5px; min-height: 56px }
-  .nav a > span { display: block; flex: none; width: var(--rail); margin-inline: -4px; font-size: 10.5px; line-height: 1.1; text-align: center }
-  .nav em { right: 5px; top: 3px }
-  .wide-list { position: fixed; left: calc(var(--sl) + var(--rail) + 4px); right: auto; top: calc(var(--st) + 58px); width: 250px; max-height: 70dvh }
-  .now-b { grid-column: 2; grid-row: 2; display: grid; gap: 8px; padding: 10px var(--pad) calc(12px + var(--sb)); background: var(--deck); box-shadow: 0 -1px 0 var(--line) }
-  .now-b > span { display: flex; justify-content: space-between; gap: 14px; font-size: 13.5px }
-  .now-b b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-  .now-b small { flex: none; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums }
-  .typing .now-b { display: none }
-  .kind { grid-template-columns: minmax(0, 1fr) }
-  .welcome .brand { justify-content: flex-start }
+/* the frame: the menu keeps the names under its pictures, because there is no room beside them */
+@media (max-width: 1240px) {
+  .narrow-only { display: flex !important }
+  .wide-only { display: none }
+  #app { grid-template-rows: var(--topbar) minmax(0, 1fr) auto; grid-template-columns: var(--rail) minmax(0, 1fr); gap: 0 var(--gap); padding-inline: calc(var(--gap) + var(--sl)) calc(var(--gap) + var(--sr)) }
+  .brand { padding-left: 0; width: var(--rail); justify-content: center }
+  .welcome .brand { width: auto; justify-content: flex-start }
   .welcome .brand span { display: inline }
+  .top { gap: var(--gap) }
+  .lib { gap: var(--gap); overflow-y: auto; scrollbar-width: none; align-content: start; grid-template-rows: auto auto }
+  .nav { gap: 3px; padding: 4px }
+  .nav a { flex-direction: column; justify-content: center; gap: 4px; min-height: 54px; padding: 0; position: relative }
+  .nav a > span { display: block; flex: none; width: var(--rail); margin-inline: -4px; font-size: 10.5px; line-height: 1.1; text-align: center }
+  .nav .needs { display: grid; position: absolute; right: 5px; top: 2px; min-width: 19px; height: 19px; font-size: 11.5px; font-weight: 700 }
+  .shelf-box { padding: 5px 4px; grid-template-rows: auto }
+  .shelf-box > header, .shelf-box.none { display: none }
+  .mine { overflow: visible; padding: 0 }
+  .mine a { padding: 3px }
+  .mine a.you .sq { box-shadow: 0 0 0 3px var(--you) }
+  .sq { width: 46px; height: 46px }
+  .bar-now { min-height: 62px; padding: 8px 4px 2px; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 12px }
+  .bar-now .how-far > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .bar-now .next { display: none }
+  .typing .bar-now { display: none }
+  .kind { grid-template-columns: minmax(0, 1fr) }
+  .launch, .decide { border-radius: 0 }
   /* messages stay above whatever bar is at the bottom */
   body { --bar: 14px }
-  body:has(.now-b) { --bar: 72px }
-  body:has(.launch), body:has(.decide) { --bar: 84px }
-  body:has(.launch):has(.now-b) { --bar: 142px }
-  #app .toasts { right: calc(var(--sr) + 12px); bottom: calc(var(--bar) + var(--sb)) }
+  body:has(.bar-now) { --bar: 76px }
+  body:has(.launch), body:has(.decide) { --bar: 92px }
+  body:has(.launch):has(.bar-now) { --bar: 156px }
+  #app .toasts { right: calc(var(--sr) + 14px); bottom: calc(var(--bar) + var(--sb)) }
 }
 
 /* held sideways, and small tablets */
-@media (min-width: 640px) and (max-width: 1080px) {
+@media (min-width: 640px) and (max-width: 1240px) {
   .page, .job, .v-make .split { padding-inline: 20px }
   .decide { margin-inline: -20px; padding-inline: 20px }
   .split, .split.review, .v-make:has(.monitor.long) .split { grid-template-columns: minmax(0, 1fr) minmax(230px, 34%); gap: 26px }
   .split.review.long, .v-video .done-split:has(.final.long) { grid-template-columns: minmax(0, 1fr) minmax(260px, 44%); gap: 26px }
   .v-video .done-split { grid-template-columns: auto minmax(0, 1fr) }
-  .final.short video { height: auto; width: min(38vw, calc((100dvh - 40px) * .5625)) }
-  .style-grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)) }
+  .final.short video { height: auto; width: min(38vw, calc((100dvh - 90px) * .5625)) }
   .row h3 button { grid-template-columns: 112px minmax(0, 1fr) auto }
 }
+@media (min-width: 640px) and (max-width: 1000px) {
+  .split, .split.review, .v-make:has(.monitor.long) .split { grid-template-columns: minmax(0, 1fr) minmax(200px, 30%); gap: 20px }
+  .covers { grid-auto-columns: 168px }
+  .promo { grid-template-columns: minmax(0, 1fr) 220px; padding: 22px }
+  .promo h2 { font-size: 24px }
+  .promo .art .pic:nth-of-type(2) { display: none }
+  .promo .art .pic:nth-of-type(1) { right: 26px; top: 8px }
+  .tips { gap: 10px }
+  .tip { padding: 16px }
+  .tip b { font-size: 18px }
+  .tip .pic { width: 92px; height: 92px }
+}
 @media (max-height: 520px) and (min-width: 640px) {
-  .rail { gap: 5px; padding-block: 7px }
-  .brand { min-height: 28px }
-  .brand img { width: 26px; height: 26px }
-  .who-now { min-height: 38px }
+  :root { --topbar: 46px; --rail: 56px }
+  .round { width: 38px; height: 38px }
+  .find input { height: 38px; font-size: 16px }
+  .find .btn { min-height: 30px; right: 4px }
+  .top .who-now { min-height: 38px }
+  .top .who-now .mark { width: 28px; height: 28px }
+  .brand img { width: 30px; height: 30px }
   .nav { gap: 1px }
-  .nav a { min-height: 39px }
-  .nav a > span { display: none }
-  .wide-list { top: calc(var(--st) + 42px) }
+  .nav a { min-height: 42px }
+  .nav a > span, .shelf-box { display: none }
+  .bar-now { min-height: 48px; padding: 5px 4px 0 }
+  .bar-now .sq { width: 36px; height: 36px }
   .page, .job, .v-make .split { padding-top: 14px }
-  .side { top: 12px }
+  .page { gap: 18px }
+  .page-h h1, .job-h h1 { font-size: 22px }
+  .hi { font-size: 24px }
+  .side { top: 10px }
   .side .hint, .launch p { display: none }
-  .monitor.short .glass { height: auto; width: min(100%, calc((100dvh - 84px) * .5625)) }
-  .v-video .monitor.short .glass { width: min(100%, calc((100dvh - 146px) * .5625)) }
-  .launch { padding: 12px 14px calc(8px + var(--sb)) }
+  .monitor.short .glass { height: auto; width: min(100%, calc((100dvh - 136px) * .5625)) }
+  .v-video .monitor.short .glass { width: min(100%, calc((100dvh - 194px) * .5625)) }
+  .launch { padding: 7px 0; gap: 8px }
+  .launch .main { min-height: 40px; padding: 0 14px; font-size: 14px }
+  .launch .seg button { min-height: 34px; padding: 0 7px; font-size: 13px }
   .job { gap: 12px; padding-top: 6px }
   .job-h { position: relative; gap: 4px 20px }
   .job-h h1 { margin: 0 0 4px; font-size: 20px }
@@ -125,21 +156,64 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
   .back { min-height: 30px }
   .sheet { gap: 8px }
   .sheet .head .seg button { min-height: 34px; padding: 0 11px }
-  .decide { padding-block: 8px calc(8px + var(--sb)) }
+  .decide { padding-block: 8px }
   .welcome { padding-top: 20px }
   .welcome-b { gap: 22px }
+  body:has(.bar-now) { --bar: 60px }
+  body:has(.launch), body:has(.decide) { --bar: 72px }
 }
 
 /* upright: one column */
 @media (max-width: 639px) {
-  h1 { font-size: 22px }
+  h1, .page-h h1, .job-h h1 { font-size: 23px }
+  .round { width: 44px; height: 44px }
+  .find .round, .find form > .ico, .who-now > .ico { display: none }
+  .find input { height: 44px; padding: 0 76px 0 16px; font-size: 16px; text-overflow: ellipsis }
+  .find .btn { min-height: 34px; padding: 0 14px; right: 5px }
+  .top .who-now { min-height: 44px; width: 44px; padding: 0; justify-content: center }
+  .bar-now { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: 10px }
+  .bar-now .sq { width: 42px; height: 42px }
+  .bar-now .what { gap: 9px }
+  .bar-now .what:not(:has(.sq)) { padding-left: 8px }
+  .bar-now .how-far { font-size: 12.5px; text-align: left; gap: 5px }
+  .bar-now .how-far > div { font-size: 12px; gap: 8px; white-space: nowrap }
+
+  /* home */
+  .hi { font-size: 26px }
+  .tiles6 { gap: 8px }
+  .t6 { height: 64px; grid-template-columns: 64px minmax(0, 1fr); gap: 0 11px }
+  .t6 .sq { width: 64px; height: 64px }
+  .t6:has(.pill) { align-content: center }
+  .t6:has(.pill) .sq { grid-row: 1/span 2 }
+  .t6:has(.pill) b { -webkit-line-clamp: 1; padding-top: 6px }
+  .t6 .pill { grid-column: 2; justify-self: start; margin-bottom: 6px; padding: 2px 10px; font-size: 12px }
+  .row-s h2 { font-size: 20px }
+  .tips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity }
+  .tip { min-height: 168px; padding: 16px; scroll-snap-align: start }
+  .tip .pic { width: 104px; height: 104px }
+  .promo { padding: 20px }
+  .promo h2 { font-size: 24px }
+  .covers { grid-auto-columns: 58%; gap: 12px }
+  .card { padding: 16px }
+  .chart svg { height: auto }
+  .chart text { font-size: 22px }
+  .card > header { flex-wrap: wrap; gap: 6px 14px }
+
+  /* covers in two columns */
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px }
+  .wall .face > b { font-size: 16px; left: 10px; top: 9px }
+  .pickrow { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  .frames { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .frames.long { grid-template-columns: minmax(0, 1fr) }
+  .swap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .page, .job, .v-make .split { padding: 18px var(--pad) 28px }
   .job, .v-make .split { padding-bottom: 0 }
   .page { gap: 22px }
   .text.huge { font-size: 23px }
   .cols, .cols.three, .welcome .cols { grid-template-columns: minmax(0, 1fr) }
   .split, .split.review, .split.review.long, .v-make:has(.monitor.long) .split, .v-video .done-split, .v-video .done-split:has(.final.long) { display: flex; flex-direction: column; align-items: stretch; gap: 26px }
-  .monitor.short .glass { width: min(100%, calc(46dvh * .5625)) }
+  .monitor.short .glass { height: auto; width: min(100%, calc(46dvh * .5625)) }
 
   /* new video: the picture follows the style, so that it changes before your eyes */
   .compose { display: contents }
@@ -148,15 +222,14 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
   .compose > .style-pick { order: 3 }
   .v-make .side { order: 4 }
   .compose > section:not([class]) { order: 5 }
-  .compose > .launch { order: 6; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: auto calc(-1 * var(--pad)) 0; padding: 20px var(--pad) calc(12px + var(--sb)) }
+  .compose > .launch { order: 6; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: auto calc(-1 * var(--pad)) 0; padding: 12px var(--pad) }
   .launch-how { display: grid; gap: 5px }
   .launch-how .seg { width: 100% }
-  .launch-how .seg button { flex: 1; justify-content: center }
+  .launch-how .seg button { flex: 1 0 auto; justify-content: center; padding: 0 4px; font-size: 12.5px }
   .launch p { max-width: none }
   .launch .main { width: 100%; min-height: 50px }
-  .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .marks { gap: 2px }
-  .marks button { padding: 0 7px }
+  .marks { gap: 0; margin-left: -6px }
+  .marks button { padding: 0 6px; font-size: 12.5px }
   .row h3 button { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px }
   .tiles.looks.long, .tiles.caps, .tiles.marks-grid { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)) }
 
@@ -164,7 +237,9 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
   .video { gap: 10px 12px }
   .video-a .btn:not(.only) { flex: 1 }
   .video-a:not(:has(> .btn)) { justify-content: flex-end; margin-top: -14px }
-  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px }
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 0; margin: 0 -8px }
+  .shelf .video { padding: 8px }
+  .shelf .video.long { grid-column: 1/-1 }
   .shelf .thumb { height: auto; aspect-ratio: 9/14 }
   .shelf .thumb.long { aspect-ratio: 16/9 }
   .shelf .video-a:not(:has(> .btn)) { margin-top: 0 }
@@ -182,6 +257,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
   .lines .pict { grid-column: 1; grid-row: 1; width: 44px; height: 40px }
   .lines .at { grid-column: 1; grid-row: 2; font: 11.5px/20px Code; text-align: center; padding: 0 }
   .lines .say { grid-column: 2; grid-row: 1/span 2 }
+  .feel { grid-column: 2; grid-row: 3 }
   .lines li > .menu { grid-column: 3; grid-row: 1/span 2 }
   .ask-line, .scene-form { grid-column: 1/-1; grid-row: 3 }
   .ask-line { flex-wrap: wrap }
@@ -192,20 +268,25 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
   .item > .btn { flex: 0 0 42px }
   .item > .select { flex: 1 1 30% }
   .change, .own-media { grid-template-columns: minmax(0, 1fr) }
-  .decide { flex-direction: column; align-items: stretch; gap: 11px; margin-inline: calc(-1 * var(--pad)); padding: 13px var(--pad) calc(13px + var(--sb)) }
+  .decide { flex-direction: column; align-items: stretch; gap: 11px; margin-inline: calc(-1 * var(--pad)); padding: 12px var(--pad) }
   .decide > div:first-child { min-width: 0; flex: none }
-  .decide .line { display: grid }
+  .job { grid-template-columns: minmax(0, 1fr) }
+  .decide .line { display: grid; grid-template-columns: minmax(0, 1fr) }
+  .decide .btn { white-space: normal; text-align: center; padding-inline: 10px }
   .decide .main { min-height: 50px; order: -1 }
   .decide .progress { max-width: none }
   .notice { flex-wrap: wrap }
   .notice .btn { width: 100% }
   .final { display: grid; justify-items: center }
   .final.short video { height: 54dvh }
-  .side-b { padding-bottom: calc(28px + var(--sb)) }
+  .side-b { padding-bottom: 28px }
   .thumb-big.short { width: 190px }
 
   /* plan, styles, first steps */
-  .strip { padding: 14px }
+  .strip { padding: 12px 10px }
+  .strip-c, .strip-c .line { min-width: 0; grid-template-columns: minmax(0, 1fr) }
+  .strip-c .seg { width: 100%; gap: 0 }
+  .strip-c .seg button { flex: 1 0 auto; justify-content: center; padding: 0 3px; font-size: 12px }
   .strip-b { display: grid }
   .per-day { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 10px }
   .per-day .stepper button { width: 37px }
@@ -224,12 +305,12 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px }
   .welcome h1 { font-size: 26px }
   .welcome .btn.main { min-height: 50px; padding: 0 26px }
   .welcome .line .btn { min-height: 50px }
-  body:has(.launch) { --bar: 172px }
-  body:has(.launch):has(.now-b) { --bar: 230px }
-  body:has(.decide) { --bar: 218px }
+  body:has(.launch) { --bar: 176px }
+  body:has(.launch):has(.bar-now) { --bar: 240px }
+  body:has(.decide) { --bar: 222px }
   :root body.typing { --bar: 10px }
   #app .toasts { left: 10px; right: 10px; justify-items: stretch }
-  #app:has(.rail) .toasts { left: calc(var(--rail) + 8px); right: 8px }
+  #app:has(.lib) .toasts { left: calc(var(--rail) + 18px); right: 14px }
   .toast { max-width: none }
   .toast span { flex: 1 }
   .toast button { flex: none; min-height: 30px; text-decoration: underline; text-underline-offset: 4px }

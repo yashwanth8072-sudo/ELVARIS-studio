@@ -16,7 +16,7 @@ elvaris:
 One big question, answered properly, without losing anybody on the way.
 
 ## Opening
-A concrete scene that contains the whole question: a bridge that moves, a shelf that is empty, a lift that never stops. Then ask the question the video will answer, and leave it open.
+One big question about something concrete: a bridge that moves, a shelf that is empty, a lift that never stops. "Why would anyone build a bridge that moves?" Then show the scene, and leave the question open.
 
 ## Build
 - Each chapter answers one smaller question and raises the next. Say the new question at the end of the chapter.

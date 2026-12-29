@@ -1,4 +1,4 @@
-// One illustration library, twelve art styles. Each look re-renders the same object in its own medium: cut paper, chalk,
+// One illustration library, one art style per look. Each look re-renders the same object in its own medium: cut paper, chalk,
 // blueprint ink, neon tube, gold, two-colour print... Done once per object, then drawn as a plain sprite.
 import { clamp, lerp, rgb, noise2, TAU } from './core.js';
 
@@ -37,6 +37,17 @@ const ramp = (stops, t) => { t = clamp(t) * (stops.length - 1); const i = Math.m
 
 const M = {
   clean(mk, src) { return src; },
+  solid(mk, src, n) {   // the flat drawing puffed up like a vinyl toy and lit by a big soft lamp on the upper left
+    const { id, d } = pixels(src, n), A = new Float32Array(n * n), L = new Float32Array(n * n), H = new Float32Array(n * n);
+    for (let i = 0; i < A.length; i++) { const p = i * 4; A[i] = d[p + 3] / 255; L[i] = LUM(d[p], d[p + 1], d[p + 2]) * A[i]; }
+    for (const [r, k] of [[0.03, 0.5], [0.09, 1]]) { const b = pixels(softBlur(mk, src, n, n, n * r), n).d; for (let i = 0; i < H.length; i++) H[i] += (b[i * 4 + 3] / 255) * k * r * n; }
+    for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) {
+      const i = y * n + x, p = i * 4; if (!d[p + 3]) continue; const gx = (H[i - 1] - H[i + 1]) * 1.5, gy = (H[i - n] - H[i + n]) * 1.5, l = Math.hypot(gx, gy, 1), nx = gx / l, ny = gy / l, nz = 1 / l, e = A[i - 1] + A[i + 1] + A[i - n] + A[i + n] > 3.9 ? clamp((L[i + 1] - L[i - 1] + L[i + n] - L[i - n]) * 0.55, -0.16, 0.16) : 0;
+      const lit = clamp(nx * -0.42 + ny * -0.56 + nz * 0.72), k = 0.52 + lit * 0.62 + e, s = clamp(nx * -0.3 + ny * -0.42 + nz * 0.86) ** 26 * 0.2 * (1 - nz), g = LUM(d[p], d[p + 1], d[p + 2]) * 255, warm = [1.02, 1, 0.97];
+      for (let q = 0; q < 3; q++) d[p + q] = lerp(d[p + q], g, 0.1) * k * warm[q] + 255 * s + 8 * ny;
+    }
+    const o = mk(n, n); o.getContext('2d').putImageData(id, 0, 0); return o;
+  },
   noir(mk, src, n, L) {   // cold steel light from one side; only red survives in colour
     const { id, d } = pixels(src, n), st = [[8, 10, 14], [44, 52, 64], [122, 134, 150], [226, 232, 238]], hot = rgb(L.accent), A = new Uint8Array(n * n);
     for (let i = 0; i < A.length; i++) A[i] = d[i * 4 + 3];
